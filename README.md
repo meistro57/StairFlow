@@ -7,10 +7,13 @@
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-3D-333333?style=flat-square&amp;logo=threedotjs">
   <img alt="Local first" src="https://img.shields.io/badge/Local-first-ef762d?style=flat-square">
   <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-e0592a?style=flat-square">
-  <img alt="Testing" src="https://img.shields.io/badge/tests-32%20%2B%201000--run%20fuzz-526d82?style=flat-square">
+  <img alt="Testing" src="https://img.shields.io/badge/tests-36%20%2B%201000--run%20fuzz-526d82?style=flat-square">
+  <a href="https://meistro57.github.io/StairFlow/"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-open-2d7a4b?style=flat-square"></a>
 </p>
 
 <p align="center"><strong>Floor to floor in, priced steel stair out.</strong></p>
+
+<p align="center"><a href="https://meistro57.github.io/StairFlow/"><strong>▶ Try the live demo</strong></a> — runs in your browser; bids save on your machine only.</p>
 
 # StairFlow Estimator
 
@@ -49,6 +52,8 @@ Every answer rebuilds the stair and the price. Change 12'-0" to 13'-4" and the r
 | **Walls** | Open, wall left / right / both, or a shaft — wall sides get wall rails instead of guards |
 
 ## Quick Start
+
+Just looking? Open the **[live demo](https://meistro57.github.io/StairFlow/)**. It's the full app with nothing to install, and bids save in that browser. To share bids across the shop, run it locally:
 
 Two ways to run it. Both serve the app from the repo root and pick the next free port if **8091** is taken. RailFlow uses 8090, so both apps can run on the same machine.
 
