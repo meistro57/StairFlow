@@ -91,3 +91,22 @@ test('straight stair: auto floor opening is the headroom requirement', () => {
   assert.ok(Math.abs(L.reqOpening - (F.run - sOk)) < 1, `${L.reqOpening} vs ${F.run - sOk}`);
   assert.ok(L.opening.len >= L.reqOpening - 1e-6);
 });
+
+test('top condition controls the floor opening and upper floor', () => {
+  const p = newProject(lib, 'straight'); p.layout.ftf = 120;
+  let L = resolveStair(p, lib);
+  assert.equal(L.topOpen, 'opening');
+  assert.ok(L.opening);
+
+  p.layout.topCondition = 'none';
+  L = resolveStair(p, lib);
+  assert.equal(L.topOpen, 'none');
+  assert.equal(L.opening, null);
+  assert.ok(!L.context.some((c) => c.ghost && c.mat === 'concrete'));
+
+  p.layout.topCondition = 'edge';
+  L = resolveStair(p, lib);
+  assert.equal(L.topOpen, 'edge');
+  assert.equal(L.opening, null);
+  assert.ok(L.context.some((c) => c.topEdge));
+});

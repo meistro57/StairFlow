@@ -113,7 +113,7 @@ Key conventions:
 - **Do not commit shop data.** Real prices, shapes databases, shop packs and logos belong in `private/` or outside the repo; only templates under `templates/` are tracked.
 - Changing a saved bid's price or file shape is a MAJOR version change. Adding optional fields is normal; keep `normalizeProject`/`normalizeLibrary` backward compatible.
 - `codeCheck` is a screening tool, not engineering. Keep that distinction in UI copy and docs; connections, anchorage, supporting structure, vibration, and torsion are intentionally out of scope.
-- The floor opening is computed only for an in-line stair under a slab (`stair.js`); the other layouts produce a plan opening without a headroom-derived length.
+- The floor opening is computed only for an in-line stair under a slab with `topCondition: 'opening'` (`stair.js`); other layouts produce a plan opening without a headroom-derived length. `edge` and `none` suppress the top opening and its guard.
 - `model.treadThickness`, `model.flightData`, `model.landingData`, and `model.hr` are consumed by code checks and proposal text. Renaming or removing them breaks more than the 3D view.
 - The default IBC screen is expected to pass for the default `landing`, `l`, `u`, and `tower` projects; `estimate.test.mjs` asserts this. If a geometry change introduces a default failure, that is a regression, not just a test update.
 - `npm test` is the whole suite, including the fuzz run; it takes noticeably longer than a single file.
@@ -121,3 +121,5 @@ Key conventions:
 - Pickable 3D members must carry `tag: { el, kind }`; `kind` is `stringer`, `tread`, `landing`, or `rail`. `app.editMember` maps those kinds to wizard steps, so a new pickable member without both fields will not answer double-click.
 - The 3D canvas color is a per-browser pref (`sf.canvas`); `null` means follow the page theme. `Viewer3D.setTheme()` must keep honoring `canvasColor` when the theme changes.
 - The Libraries › Sections select-all checkbox toggles every section matching the current filter, not only the first 400 rendered rows.
+- `layout.topArrival` chooses a slab or steel platform; `layout.topCondition` (`opening`, `edge`, `none`) chooses what is above a slab arrival. `resolveStair` derives `topOpen`; geometry and code checks read that, not `topCondition` directly.
+- Plan and elevation use a fixed paper palette in `draw2d.js` (white sheet, black lines) so they do not follow the app theme. Keep the on-screen CSS and the SVG export palette in sync.

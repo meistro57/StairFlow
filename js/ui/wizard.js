@@ -155,7 +155,7 @@ export class Wizard {
       ${['l', 'u', 'tower'].includes(cfg) ? `<div class="group" style="margin-top:14px"><h3>Turn</h3>${fSeg('layout.turn', 'Walking up, the stair turns', [['left', '↰ Left'], ['right', '↱ Right']])}</div>` : ''}
       <div class="group"><h3>Walls</h3>${fSeg('layout.enclosure', '', encOpts)}<div class="help">Wall sides get a wall-mounted handrail instead of a guard. Left / right are as you walk up the first flight.</div></div>
       <div class="group"><h3>Top of the stair</h3>${fSeg('layout.topArrival', 'Arrives at', [['slab', 'A floor (slab edge)'], ['landing', 'A steel platform']])}
-        ${L.topArrival === 'landing' ? fLen('layout.topLandingDepth', 'Platform depth', { min: 24, max: 240 }) : ''}</div>
+        ${L.topArrival === 'landing' ? fLen('layout.topLandingDepth', 'Platform depth', { min: 24, max: 240 }) : `${fSeg('layout.topCondition', 'Above the top floor', [['opening', 'A floor opening'], ['edge', 'Floor edge, no opening'], ['none', 'Nothing above']])}<div class="help">Pick how the stair passes the top floor. Use a floor opening only when the stair really rises through one.</div>`}</div>
       <div class="group"><h3>Stair</h3><div data-live="info" class="info">${this.infoHTML()}</div></div>`;
   }
 
@@ -178,7 +178,7 @@ export class Wizard {
         ${fLen('layout.landingDepth', 'Landing depth (direction of travel)', { min: 12, max: 240 })}
         ${fNum('layout.firstFlight', 'Risers in the first flight', { int: true, min: 0, max: 60, help: '0 = split evenly' })}
         ${cfg === 'tower' ? `${fLen('layout.floorLandingDepth', 'Floor landing depth', { min: 12, max: 240 })}<div>${fSeg('layout.floorLandings', 'Floor landings', [['steel', 'Steel'], ['slab', 'Building slab']])}</div>` : ''}</div></div>` : ''}
-      ${(cfg === 'straight' || cfg === 'landing') && L.topArrival !== 'landing' ? `<div class="group"><h3>Floor opening above</h3>${fSeg('layout.openingMode', '', [['auto', 'Size it for headroom'], ['set', 'Use the drawings']])}${L.openingMode === 'set' ? fLen('layout.openingLen', 'Opening length (back from top riser)', { min: 0, max: 600 }) : `<div class="help">Needs ${Lo?.reqOpening != null ? ftIn(Math.ceil(Lo.reqOpening)) : '—'} back from the top riser for ${ftIn(Lo?.basis.headroom || 80)} headroom.</div>`}</div>` : ''}
+      ${(cfg === 'straight' || cfg === 'landing') && L.topArrival !== 'landing' && L.topCondition === 'opening' ? `<div class="group"><h3>Floor opening above</h3>${fSeg('layout.openingMode', '', [['auto', 'Size it for headroom'], ['set', 'Use the drawings']])}${L.openingMode === 'set' ? fLen('layout.openingLen', 'Opening length (back from top riser)', { min: 0, max: 600 }) : `<div class="help">Needs ${Lo?.reqOpening != null ? ftIn(Math.ceil(Lo.reqOpening)) : '—'} back from the top riser for ${ftIn(Lo?.basis.headroom || 80)} headroom.</div>`}</div>` : ''}
       <div class="group"><h3>Solver</h3><div data-live="info" class="info">${this.infoHTML()}</div></div>
       ${this.liveChecks(['Risers & treads', 'Width & headroom', 'Landings'])}`;
   }
@@ -239,7 +239,7 @@ export class Wizard {
       <div class="group"><h3>Handrails</h3>
         ${fSeg('rails.hrSides', 'Handrail sides', [['code', 'As code requires'], ['both', 'Both sides'], ['one', 'One side'], ['none', 'None']])}
         <div class="grid2">${fSelect('rails.handrail', 'Handrail', this.secOptions(['handrail']))}${fLen('rails.bracketSpacing', 'Wall bracket spacing', { min: 24, max: 72 })}</div>
-        ${fToggle('rails.wallRails', 'Wall rails on wall sides')}${fToggle('rails.extensions', 'Handrail extensions', { help: 'IBC: 12" level at top, one tread at the bottom.' })}${fToggle('rails.openingGuard', 'Guard the floor opening at the top', { help: 'Level guard on the upper floor around the stair opening where the stair’s own guards don’t cover it.' })}</div>
+        ${fToggle('rails.wallRails', 'Wall rails on wall sides')}${fToggle('rails.extensions', 'Handrail extensions', { help: 'IBC: 12" level at top, one tread at the bottom.' })}${this.app.layout?.opening ? fToggle('rails.openingGuard', 'Guard the floor opening at the top', { help: 'Level guard on the upper floor around the stair opening where the stair’s own guards don’t cover it.' }) : ''}</div>
       ${this.liveChecks(['Guards', 'Handrails'])}`;
   }
 

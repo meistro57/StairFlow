@@ -137,6 +137,8 @@ export function resolveStair(project, lib) {
   const last = flights[flights.length - 1];
   let top = null;
   if (L.topArrival === 'landing') { top = addLanding('straight', Math.max(12, +L.topLandingDepth || 48), 'top', stories - 1); link(last, top, 'top'); }
+  const topCondition = ['opening', 'edge', 'none'].includes(L.topCondition) ? L.topCondition : 'opening';
+  const topOpen = top ? 'platform' : topCondition;
   const totalRise = H * stories;
 
   // ---------------- footprint ----------------
@@ -249,7 +251,7 @@ export function resolveStair(project, lib) {
   const slabT = Math.max(0, +L.slab || 0);
   let opening = null, reqOpening = null;
   const arrival = last;
-  if (inLine && !top) {
+  if (inLine && !top && topOpen === 'opening') {
     // walking surface along +x: flights' nosing lines and landing tops
     const zw = (x) => {
       let best = 0;
@@ -266,7 +268,7 @@ export function resolveStair(project, lib) {
     const Lop = Math.min(len, xArr - foot.x0);
     opening = { x0: xArr - Lop, y0: foot.y0 - 0.5, x1: xArr, y1: foot.y1 + 0.5, len: Lop };
     if (Lop < 1) opening = null;
-  } else if (!top || stories > 1) {
+  } else if (stories > 1 || (!top && topOpen === 'opening')) {
     opening = { x0: foot.x0 - 0.5, y0: foot.y0 - 0.5, x1: foot.x1 + 0.5, y1: foot.y1 + 0.5, len: null };
   }
 
@@ -276,12 +278,25 @@ export function resolveStair(project, lib) {
   const ext = { x0: foot.x0 - M, y0: foot.y0 - M, x1: foot.x1 + M + (inLine ? 48 : 0), y1: foot.y1 + M };
   ctx.push({ type: 'box', mat: 'concrete', x0: ext.x0, y0: ext.y0, x1: ext.x1, y1: ext.y1, z0: -6, z1: 0, support: true, level: 0 });
   const floorsAbove = [];
-  if (!top) for (let k = 1; k <= stories; k++) floorsAbove.push(k * H);
-  else for (let k = 1; k < stories; k++) floorsAbove.push(k * H);
+  if (!top) {
+    const count = topOpen === 'none' ? stories - 1 : stories;
+    for (let k = 1; k <= count; k++) floorsAbove.push(k * H);
+  } else for (let k = 1; k < stories; k++) floorsAbove.push(k * H);
   const M2 = 36; // upper floors: just a band around the opening, so they don't hide the stair
   const ext2 = { x0: foot.x0 - M2, y0: foot.y0 - M2, x1: foot.x1 + M2 + (inLine ? 36 : 0), y1: foot.y1 + M2 };
   for (const zf of floorsAbove) {
     const z0 = zf - slabT, z1 = zf, ext = ext2;
+    const isTop = !top && Math.abs(zf - totalRise) < 1e-6;
+    if (isTop && topOpen === 'edge') {
+      // floor edge at the top: a solid slab beyond the last riser, no opening around the stair
+      const a = fpt(arrival, arrival.run, -arrival.Wo / 2), b = fpt(arrival, arrival.run, arrival.Wo / 2);
+      const c = fpt(arrival, arrival.run + 72, -arrival.Wo / 2), d = fpt(arrival, arrival.run + 72, arrival.Wo / 2);
+      const xs = [a[0], b[0], c[0], d[0]], ys = [a[1], b[1], c[1], d[1]];
+      const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
+      if (x1 - x0 > 0.5 && y1 - y0 > 0.5) ctx.push({ type: 'box', mat: 'concrete', ghost: true, x0, y0, x1, y1, z0, z1, level: zf, topEdge: true });
+      continue;
+    }
+    if (isTop && topOpen === 'none') continue;
     if (!opening) { ctx.push({ type: 'box', mat: 'concrete', ghost: true, x0: ext.x0, y0: ext.y0, x1: ext.x1, y1: ext.y1, z0, z1, level: zf }); continue; }
     const O = opening;
     const parts = [
@@ -312,5 +327,5 @@ export function resolveStair(project, lib) {
   if (stories > 1) info.push(`${stories} stories at ${H}" floor to floor`);
   for (const F of flights) if (C.flightRiseMax && F.n * r > C.flightRiseMax + 1e-6) warnings.push(`${F.name}: ${(F.n * r / 12).toFixed(2)} ft of rise in one flight — over the ${C.flightRiseMax / 12} ft limit; add a landing.`);
 
-  return { config, stories, H, totalRise, n, r, g, np, W, Wo, bf, split, gap, flights, landings, walls, opening, reqOpening, foot, context: ctx, path, info, warnings, slabT, angle, basis: C, top, turn: turnSign > 0 ? 'left' : 'right' };
+  return { config, stories, H, totalRise, n, r, g, np, W, Wo, bf, split, gap, flights, landings, walls, opening, reqOpening, foot, context: ctx, path, info, warnings, slabT, angle, basis: C, top, topOpen, topCondition, turn: turnSign > 0 ? 'left' : 'right' };
 }

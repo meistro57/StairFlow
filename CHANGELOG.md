@@ -5,6 +5,14 @@ All notable changes to StairFlow. Versions follow [semantic versioning](https://
 **major** = anything that changes a saved bid's price or breaks a saved file.
 The version shows in the app header next to **Issues**.
 
+## [1.2.0] — 2026-12-03
+
+### Added
+- Top-of-stair conditions: a floor opening, a floor edge with no opening, nothing above, or a steel platform.
+
+### Changed
+- Plan and elevation render as paper drawings with black lines, independent of the app theme.
+
 ## [1.1.0] — 2026-12-03
 
 ### Added

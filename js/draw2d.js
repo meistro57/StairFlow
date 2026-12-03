@@ -20,15 +20,15 @@ export class View2D {
     this.userMoved = false; this.sel = null; this.showDims = true;
     const style = document.createElement('style');
     style.textContent = `
-      #${el.id} svg { --pl-concrete: light-dark(#e6e4e0,#2a2c2f); --pl-deck: light-dark(#f1ece4,#2f2a24); --pl-wall: light-dark(#bfc4ca,#3d434b);
-        --pl-ink: light-dark(#15181c,#e8eaed); --pl-ink2: light-dark(#6b737d,#8d959f); --pl-blue: light-dark(#2b6cb0,#6aa6e6); --pl-grid: light-dark(#e7eaed,#1f2328); --pl-grid2: light-dark(#d6dade,#2a2f35); background: light-dark(#fbfbfc,#131518); }
+      #${el.id} svg { --pl-concrete: #e8e5de; --pl-deck: #f4f0e7; --pl-wall: #c8cbce;
+        --pl-ink: #111; --pl-ink2: #484848; --pl-blue: #222; --pl-grid: #eceff2; --pl-grid2: #e0e4e8; background: #fbfaf7; }
       #${el.id} .ln { fill: none; stroke: var(--pl-ink); stroke-linecap: round; stroke-linejoin: round; }
       #${el.id} .ln2 { fill: none; stroke: var(--pl-ink2); }
-      #${el.id} .str { fill: light-dark(#d9dde2,#2c3138); stroke: var(--pl-ink); }
+      #${el.id} .str { fill: #e9edf1; stroke: var(--pl-ink); }
       #${el.id} .land { fill: var(--pl-deck); stroke: var(--pl-ink); }
       #${el.id} .sel .ln, #${el.id} .sel .str, #${el.id} .sel .land, #${el.id} .sel.ln { stroke: #e0592a; }
-      #${el.id} .guard { fill: none; stroke: #e0592a; stroke-opacity: .85; }
-      #${el.id} .hr { fill: none; stroke: var(--pl-blue); stroke-dasharray: 6 4; }
+      #${el.id} .guard { fill: none; stroke: var(--pl-ink); stroke-opacity: .8; }
+      #${el.id} .hr { fill: none; stroke: var(--pl-ink2); stroke-dasharray: 6 4; }
       #${el.id} .post { fill: var(--pl-ink); }
       #${el.id} .wall { fill: var(--pl-wall); }
       #${el.id} .dim { stroke: var(--pl-blue); fill: none; }
@@ -121,7 +121,7 @@ export class View2D {
     let deg = ang * 180 / Math.PI; if (deg > 90.5 || deg < -89.5) deg += 180;
     const tx = (A[0] + B[0]) / 2 + nx * 9 * k, ty = (A[1] + B[1]) / 2 + ny * 9 * k;
     return `<path d="M${a[0] + nx * 3 * k} ${a[1] + ny * 3 * k}L${A[0] + nx * 3 * k} ${A[1] + ny * 3 * k}M${b[0] + nx * 3 * k} ${b[1] + ny * 3 * k}L${B[0] + nx * 3 * k} ${B[1] + ny * 3 * k}M${A[0]} ${A[1]}L${B[0]} ${B[1]}${tick(A)}${tick(B)}" class="dim" stroke-width="${k}"/>`
-      + `<text x="${tx}" y="${ty}" class="dimt" font-size="${11.5 * k}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg} ${tx} ${ty})" paint-order="stroke" style="stroke:light-dark(#fbfbfc,#131518)" stroke-width="${3.5 * k}">${esc(text)}</text>`;
+      + `<text x="${tx}" y="${ty}" class="dimt" font-size="${11.5 * k}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg} ${tx} ${ty})" paint-order="stroke" style="stroke:#fbfaf7" stroke-width="${3.5 * k}">${esc(text)}</text>`;
   }
   grid(parts, k) {
     if (k > 2.5 || this._export) return;
@@ -189,7 +189,7 @@ export class View2D {
       g.push(`<circle cx="${a[0]}" cy="${Y(a[1])}" r="${2.6 * k}" class="post"/>`);
       const lp = corner(F.run * 0.5, W / 4);
       let deg = ang * 180 / Math.PI; if (deg > 90.5 || deg < -89.5) deg += 180;
-      g.push(`<text x="${lp[0]}" y="${Y(lp[1])}" class="ttl" font-size="${12 * k}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg} ${lp[0]} ${Y(lp[1])})" paint-order="stroke" style="stroke:light-dark(#fbfbfc,#131518)" stroke-width="${3 * k}">UP · ${F.n}R ${esc(F.name.replace(/^Story \d+ · /, '').toUpperCase())}</text>`);
+      g.push(`<text x="${lp[0]}" y="${Y(lp[1])}" class="ttl" font-size="${12 * k}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg} ${lp[0]} ${Y(lp[1])})" paint-order="stroke" style="stroke:#fbfaf7" stroke-width="${3 * k}">UP · ${F.n}R ${esc(F.name.replace(/^Story \d+ · /, '').toUpperCase())}</text>`);
       const hit = [corner(-F.np, -Wo / 2), corner(F.run, -Wo / 2), corner(F.run, Wo / 2), corner(-F.np, Wo / 2)];
       g.push(`<path d="M${hit.map(pt).join('L')}Z" class="hit" data-el="${F.id}"/>`);
       parts.push(`<g class="${on ? 'sel' : ''}">${g.join('')}</g>`);
@@ -273,7 +273,7 @@ export class View2D {
         f += `M${X(s0)} ${Z(z)}H${X(s1)}V${Z(z - tT)}H${X(s0)}Z`;
       }
       for (let t = 0; t < F.n; t++) { if (!closed) break; const s = t * F.g, z0 = F.z0 + t * F.r, z1 = F.z0 + (t + 1) * F.r - tT; if (t === F.n - 1 && !F.endOn) continue; d += `M${X(s)} ${Z(z0)}V${Z(z1)}`; }
-      g.push(`<path d="${f}" fill="light-dark(#cfd4da,#3a4048)" class="ln" stroke-width="${k}"/><path d="${d}" class="ln" stroke-width="${k}"/>`);
+      g.push(`<path d="${f}" fill="#dfe3e8" class="ln" stroke-width="${k}"/><path d="${d}" class="ln" stroke-width="${k}"/>`);
       // nosing line
       g.push(`<path d="M${X(-F.np)} ${Z(nosingZ(F, -F.np))}L${X(F.run)} ${Z(F.z1)}" class="ln2" stroke-dasharray="${3 * k} ${3 * k}" stroke-width="${0.8 * k}"/>`);
       // guard and handrail lines
@@ -313,7 +313,7 @@ export class View2D {
     const inner = (mode === 'plan' ? this.drawPlan(k) : this.drawElev(k)).join('');
     const vb = { ...this.vb };
     this._size = null; this._export = false; this.vb = old; this.sel = oldSel; this.mode = oldMode; this.redraw();
-    const css = `.ln{fill:none;stroke:#15181c;stroke-linecap:round}.ln2{fill:none;stroke:#6b737d}.str{fill:#d9dde2;stroke:#15181c}.land{fill:#f1ece4;stroke:#15181c}.guard{fill:none;stroke:#e0592a}.hr{fill:none;stroke:#2b6cb0;stroke-dasharray:6 4}.post{fill:#15181c}.wall{fill:#bfc4ca}.dim{stroke:#2b6cb0;fill:none}.dimt{fill:#2b6cb0;font-family:'Barlow SC',sans-serif;font-weight:600}.lbl{fill:#6b737d;font-family:'Barlow SC',sans-serif;font-weight:600}.ttl{fill:#15181c;font-family:'Barlow SC',sans-serif;font-weight:700}.hit{display:none}.warnln{stroke:#c42b2b;fill:none;stroke-dasharray:5 4}`;
-    return `<svg xmlns="${NS}" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" style="--pl-concrete:#e6e4e0;--pl-deck:#f1ece4;--pl-wall:#bfc4ca;--pl-ink:#15181c;--pl-ink2:#6b737d;--pl-blue:#2b6cb0;--pl-grid:#eceef0;--pl-grid2:#dde0e3;background:#fff"><style>${css}</style>${inner.replace(/light-dark\(([^,]+),[^)]+\)/g, '$1')}</svg>`;
+    const css = `.ln{fill:none;stroke:#111;stroke-linecap:round}.ln2{fill:none;stroke:#484848}.str{fill:#e9edf1;stroke:#111}.land{fill:#f4f0e7;stroke:#111}.guard{fill:none;stroke:#111;stroke-opacity:.8}.hr{fill:none;stroke:#484848;stroke-dasharray:6 4}.post{fill:#111}.wall{fill:#c8cbce}.dim{stroke:#222;fill:none}.dimt{fill:#222;font-family:'Barlow SC',sans-serif;font-weight:600}.lbl{fill:#484848;font-family:'Barlow SC',sans-serif;font-weight:600}.ttl{fill:#111;font-family:'Barlow SC',sans-serif;font-weight:700}.hit{display:none}.warnln{stroke:#c42b2b;fill:none;stroke-dasharray:5 4}`;
+    return `<svg xmlns="${NS}" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" style="--pl-concrete:#e8e5de;--pl-deck:#f4f0e7;--pl-wall:#c8cbce;--pl-ink:#111;--pl-ink2:#484848;--pl-blue:#222;--pl-grid:#eceff2;--pl-grid2:#e0e4e8;background:#fbfaf7"><style>${css}</style>${inner.replace(/light-dark\(([^,]+),[^)]+\)/g, '$1')}</svg>`;
   }
 }

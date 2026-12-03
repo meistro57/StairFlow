@@ -44,7 +44,7 @@ Every answer rebuilds the stair and the price. Change 12'-0" to 13'-4" and the r
 
 | | |
 |---|---|
-| **Layouts** | Straight run · straight + landing · L (left / right) · U / switchback · multi-story stair tower · arrival at a slab or a steel platform |
+| **Layouts** | Straight run · straight + landing · L (left / right) · U / switchback · multi-story stair tower · arrival at a slab (floor opening, floor edge or nothing above) or a steel platform |
 | **Stringers** | C or MC channel (AISC weights), plate, or HSS monostringer with tread arms — real plumb and level cuts |
 | **Treads** | Concrete-filled pans (10 / 12 / 14 ga, fill depth, cast abrasive nosings) · 19-W-4 bar grating · diamond plate · steel plate — open or closed risers |
 | **Landings** | Channel perimeter + joists, pan / grating / diamond-plate deck, posts to the level below (stacked through towers), hanger rods, wall clips or building steel |
@@ -100,19 +100,20 @@ stairflow -dev                        # serve the app files from disk — edit J
 | # | Step | What you answer |
 |---|---|---|
 | 1 | **Project** | Job info; code basis (IBC 2021 / IRC 2021 / OSHA 1910 / custom); occupant load under 50; not open to the public |
-| 2 | **Layout** | Straight, in-line landing, L, U, tower; turn direction; walls; slab or platform at the top |
-| 3 | **Rise & run** | Floor to floor, stories, risers (solve or set), tread, nosing, width, well gap, landing depths, floor opening |
+| 2 | **Layout** | Straight, in-line landing, L, U, tower; turn direction; walls; floor opening, floor edge, nothing above or a platform at the top |
+| 3 | **Rise & run** | Floor to floor, stories, risers (solve or set), tread, nosing, width, well gap, landing depths, floor opening when there is one |
 | 4 | **Stringers** | Channel / plate / mono and size; top of stringer above nosings; tread type and options — each card prices this stair with that tread |
 | 5 | **Landings** | Frame, joists and spacing, deck, support and post size |
-| 6 | **Rails** | Guard style, heights, post mount and spacing, members, handrail sides, wall rails, extensions, opening guard |
+| 6 | **Rails** | Guard style, heights, post mount and spacing, members, handrail sides, wall rails, extensions, opening guard when there is one |
 | 7 | **Connect** | Stringer base / top / landing connections, finish and color, preferred maker and per-part overrides |
 | 8 | **Review** | Markups for this bid, tread alternates, proposal text, cut list, BOM |
 
 ### The views
 
 - **3D:** drag to orbit, right-drag to pan, scroll to zoom. *Iso / Front / Side / Top* snap the camera. Click a flight or landing to select it; double-click a stringer, tread, rail or landing to jump to the step that edits it.
-- **Plan:** flights with nosing lines and UP arrows, landings with elevations, guards, posts, handrails, walls, and the floor opening above. Towers show the typical story.
+- **Plan:** flights with nosing lines and UP arrows, landings with elevations, guards, posts, handrails, walls, and the floor opening above when there is one. Towers show the typical story.
 - **Elevation:** the stair unfolded along the walking line. It shows the tread and riser profile, the stringer profiles with their lengths, the guard and handrail lines, landings and floors, `nR @ r` and `nT @ g` dims, and angles. Straight stairs under a slab also show the 80" headroom line and where the opening starts.
+- **Plan and Elevation are paper drawings:** white paper, black lines and black dimensions, independent of the app's dark or light theme.
 - **Site** toggles floors, slabs and walls. **Dims** toggles labels. **Canvas** sets the 3D background color; **Auto** returns it to the page theme.
 
 ### The estimate panel

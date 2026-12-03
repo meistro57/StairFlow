@@ -40,7 +40,7 @@ var webFS embed.FS
 
 var appRoots = map[string]bool{"index.html": true, "css": true, "js": true, "vendor": true, "fonts": true}
 
-const version = "1.1.0" // keep in step with js/version.js (test/version.test.mjs)
+const version = "1.2.0" // keep in step with js/version.js (test/version.test.mjs)
 
 var idRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 

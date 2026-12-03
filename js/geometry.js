@@ -458,7 +458,7 @@ function buildRails(out, project, layout, S, h) {
   const O = layout.opening;
   if (O && RL.openingGuard !== false) {
     const levels = layout.context.filter((c) => c.ghost && c.mat === 'concrete').map((c) => c.level);
-    const floors = [...new Set(levels)].filter((z) => z > 0);
+    const floors = [...new Set(levels)].filter((z) => z > 0 && (layout.topOpen === 'opening' || Math.abs(z - layout.totalRise) > 1));
     const corners = [[O.x0, O.y0], [O.x1, O.y0], [O.x1, O.y1], [O.x0, O.y1]];
     const outs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
     for (const zf of floors) {

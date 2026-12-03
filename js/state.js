@@ -62,7 +62,7 @@ export function defaultLayout() {
     tread: 11, nosing: 1,
     firstFlight: 0,                 // 0 = split evenly
     landingDepth: 48, gap: 4,
-    topArrival: 'slab', topLandingDepth: 48,
+    topArrival: 'slab', topCondition: 'opening', topLandingDepth: 48,
     floorLandings: 'steel', floorLandingDepth: 48,
     enclosure: 'none',
     slab: 8, openingMode: 'auto', openingLen: 144,
