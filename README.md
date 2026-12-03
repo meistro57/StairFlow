@@ -198,7 +198,9 @@ From RailFlow, unchanged or nearly so: the shop server, `serve.py`, storage, for
 
 ## GitHub Pages (optional)
 
-To host the static app the way RailFlow does, copy [`docs/deploy-pages.yml.example`](docs/deploy-pages.yml.example) to `.github/workflows/deploy-pages.yml` and push it. Then set **Settings › Pages** to deploy from the `gh-pages` branch. The workflow publishes only the web root (`index.html css js vendor fonts`). Bids on the hosted page save in the visitor's browser.
+The app is static and lives at the repo root, so Pages can serve it straight from `main` with no workflow. Go to **Settings › Pages › Build and deployment**, set **Source: Deploy from a branch**, and pick **Branch: `main` / `(root)`**. Every push to `main` then redeploys `https://meistro57.github.io/StairFlow/` within a minute or two. `.nojekyll` makes Pages serve the files as they are.
+
+On the hosted page, bids save in the visitor's browser; the shared shop server only runs locally. If you'd rather publish only the web root (`index.html css js vendor fonts`), use the Actions workflow in [`docs/deploy-pages.yml.example`](docs/deploy-pages.yml.example) instead.
 
 ## Your shop's data stays private
 
