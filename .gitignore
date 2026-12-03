@@ -1,0 +1,28 @@
+# build output
+/stairflow
+/stairflow.exe
+# server data (bids, shared library)
+/data/
+*.tmp
+# node
+node_modules/
+
+# ---- private shop data: NEVER commit -------------------------------------
+# Supplier databases, price books, shop packs, logos and handoff bundles stay
+# on the shop's machines. Import them in File > Settings & branding instead.
+/private/*
+*.private.json
+*.private.csv
+*shop-pack*.json
+!templates/shop-pack.example.json
+*price_book*
+*price-book*
+*Price-Sheet*
+shapes_linear*.json
+sheet_plate*.json
+*-Handoff-*/
+*Handoff*.zip
+*.blend
+*.blend1
+
+!/private/README.md

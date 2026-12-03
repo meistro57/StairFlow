@@ -1,0 +1,50 @@
+# To publish StairFlow on GitHub Pages: copy this file to .github/workflows/deploy-pages.yml,
+# push it, then in the repo Settings > Pages pick "Deploy from a branch" > gh-pages.
+
+name: Deploy to GitHub Pages
+
+# StairFlow publishes the STATIC WEB ROOT (index.html, css, js, vendor, fonts) to
+# the gh-pages branch. main also contains Go/Python server files + tests, which
+# Pages must never serve — so this job stages only the web root (mirroring the
+# //go:embed index.html css js vendor fonts set in main.go) before pushing.
+#
+# Trigger: any push to main, or manual run (workflow_dispatch).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Stage static web root only
+        run: |
+          set -euo pipefail
+          STAGE="${RUNNER_TEMP}/webroot"
+          mkdir -p "${STAGE}"
+          cp -r index.html css js vendor fonts "${STAGE}/"
+          # LICENSE + font OFL ride along (legal, not served by the app)
+          cp LICENSE "${STAGE}/" 2>/dev/null || true
+          ls -la "${STAGE}"
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ${{ runner.temp }}/webroot
+          publish_branch: gh-pages
+          force_orphan: false
+          commit_message: "deploy: publish static web root from main (${{ github.sha }})"
