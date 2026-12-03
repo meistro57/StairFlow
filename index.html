@@ -63,6 +63,13 @@
         <button data-show="context" aria-pressed="true" title="Show floors, slabs and walls">Site</button>
         <button data-show="dims" aria-pressed="true" title="Show dimensions">Dims</button>
       </div>
+      <div class="pill" role="group" aria-label="Canvas color" id="canvasPill">
+        <label class="swatch" title="Canvas color">
+          <input type="color" id="canvasColor" value="#eef1f3" aria-label="Canvas color">
+          <span>Canvas</span>
+        </label>
+        <button id="canvasReset" title="Use the theme canvas color" aria-label="Use the theme canvas color">Auto</button>
+      </div>
     </div>
     <div class="views" id="views">
       <div class="view" id="view3d"></div>

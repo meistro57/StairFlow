@@ -30,6 +30,11 @@ export function openLibraries(app, tab = 'parts') {
   const isN = (t) => t === 'num' || t === 'nnum' || t === 'pos';
   const inp = (path, v, t = 'num', w = '') => `<input class="inp ${isN(t) ? 'num' : ''}" data-lp="${path}" data-t="${t}" value="${esc(v ?? '')}" ${isN(t) ? 'inputmode="decimal"' : ''} style="${w}">`;
   const fx = (v) => (v == null || v === '' ? '' : +(+v).toFixed(4));
+  const matchingSections = () => {
+    const q = sfilt.q.toLowerCase().replace(/\s+/g, '');
+    return work.sections.filter((s) => (!sfilt.family || s.family === sfilt.family) && (!sfilt.use || (s.uses || []).includes(sfilt.use))
+      && (!q || `${s.key}|${s.name}|${s.d}|${s.w}|${s.t}|${s.source || ''}`.toLowerCase().replace(/\s+/g, '').includes(q)));
+  };
 
   const R = {
     parts() {
@@ -58,9 +63,8 @@ export function openLibraries(app, tab = 'parts') {
     },
     sections() {
       const pr = app.store.project, usedBy = new Set([pr.stringer.section, pr.landing.frame, pr.landing.joist, pr.landing.post, ...Object.values(pr.rails).filter((v) => typeof v === 'string')]);
-      const q = sfilt.q.toLowerCase().replace(/\s+/g, '');
-      const list = work.sections.filter((s) => (!sfilt.family || s.family === sfilt.family) && (!sfilt.use || (s.uses || []).includes(sfilt.use))
-        && (!q || `${s.key}|${s.name}|${s.d}|${s.w}|${s.t}|${s.source || ''}`.toLowerCase().replace(/\s+/g, '').includes(q)));
+      const list = matchingSections();
+      const allShown = list.length > 0 && list.every((s) => !s.hidden);
       const dims = (s) => (s.shape === 'chan' ? `${fx(s.d)} × ${fx(s.w)} · tw ${fx(s.tw)}` : s.shape === 'round' ? `${fx(s.d)} OD × ${fx(s.t)}` : ['sqbar', 'rdbar'].includes(s.shape) ? `${fx(s.d)}` : `${fx(s.d)} × ${fx(s.w)}${s.t && s.shape !== 'plate' ? ` × ${fx(s.t)}` : ''}`);
       return `<div class="banner">${icon('book')}<div>Channel weights are the AISC nominal (it's in the name). Everything else is <b>computed</b> from the dimensions unless you enter a <b>verified</b> lb/ft from a mill or supplier table. Leave $/ft blank to price by weight × $/lb. Bulk-load a supplier shapes database in <a href="#" data-do="openData">Settings › Private shop data</a>.</div></div>
         <div class="lib-tools">
@@ -68,7 +72,7 @@ export function openLibraries(app, tab = 'parts') {
           <select class="inp" data-sf="use"><option value="">All uses</option>${USES.map((u) => `<option ${sfilt.use === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
           <input class="inp" data-sf="q" placeholder="Search size, e.g. MC12 or 4x4" value="${esc(sfilt.q)}" style="width:220px">
         </div>
-        <div class="tbl-wrap"><table class="lib-table"><thead><tr><th title="Offered in the size pickers">Show</th><th>Section</th><th>Profile</th><th>Size (in)</th><th>Uses</th><th class="n">lb/ft</th><th class="n">Verified lb/ft</th><th class="n">S<sub>x</sub> in³</th><th class="n">Stock ft</th><th class="n">$/ft override</th><th></th></tr></thead><tbody>
+        <div class="tbl-wrap"><table class="lib-table"><thead><tr><th title="Offered in the size pickers"><label class="showall"><input type="checkbox" data-show-all ${allShown ? 'checked' : ''} aria-label="Show all matching sections"> Show</label></th><th>Section</th><th>Profile</th><th>Size (in)</th><th>Uses</th><th class="n">lb/ft</th><th class="n">Verified lb/ft</th><th class="n">S<sub>x</sub> in³</th><th class="n">Stock ft</th><th class="n">$/ft override</th><th></th></tr></thead><tbody>
         ${list.slice(0, 400).map((s) => { const i = work.sections.indexOf(s); return `<tr>
           <td><input type="checkbox" data-lp="sections.${i}.hidden" data-t="notbool" ${s.hidden ? '' : 'checked'} aria-label="Show ${esc(s.name)} in pickers"></td>
           <td>${esc(s.name)}${s.custom ? ' <span class="tag">custom</span>' : ''}${usedBy.has(s.key) ? ' <span class="tag">in this bid</span>' : ''}${s.source ? `<div style="font-size:12px;color:var(--ink-3)">${esc(s.source)}</div>` : ''}</td>
@@ -139,7 +143,13 @@ export function openLibraries(app, tab = 'parts') {
     },
   };
 
-  const draw = () => { root.querySelector('.tabs').outerHTML = tabsHTML(); api.setBody(R[cur]()); };
+  const syncShowAll = () => {
+    const box = root.querySelector('[data-show-all]'); if (!box) return;
+    const list = matchingSections(), shown = list.filter((s) => !s.hidden).length;
+    box.checked = list.length > 0 && shown === list.length;
+    box.indeterminate = shown > 0 && shown < list.length;
+  };
+  const draw = () => { root.querySelector('.tabs').outerHTML = tabsHTML(); api.setBody(R[cur]()); syncShowAll(); };
   draw();
 
   root.addEventListener('click', async (e) => {
@@ -191,6 +201,11 @@ export function openLibraries(app, tab = 'parts') {
   });
   root.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.dataset.showAll !== undefined) {
+      const on = el.checked;
+      for (const s of matchingSections()) s.hidden = !on;
+      markDirty(); draw(); return;
+    }
     if (el.dataset.f) { filt[el.dataset.f] = el.value; draw(); return; }
     if (el.dataset.sf && el.dataset.sf !== 'q') { sfilt[el.dataset.sf] = el.value; draw(); return; }
     const path = el.dataset.lp; if (!path) return;

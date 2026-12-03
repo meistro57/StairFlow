@@ -23,6 +23,19 @@ test('every layout prices, weighs and counts', () => {
   }
 });
 
+test('3D members carry the element and edit kind used by double-click', () => {
+  for (const cfg of CONFIGS) {
+    const p = newProject(lib, cfg); if (cfg === 'straight') p.layout.ftf = 120;
+    const { model } = runAll(p, lib);
+    for (const m of [...model.members, ...model.solids]) {
+      assert.ok(m.tag?.el, `${cfg}: member without an element tag`);
+      assert.ok(['stringer', 'tread', 'landing', 'rail'].includes(m.tag?.kind), `${cfg}: ${m.tag?.kind}`);
+    }
+  }
+  const { model } = runAll(newProject(lib, 'u'), lib);
+  assert.deepEqual([...new Set([...model.members, ...model.solids].map((m) => m.tag.kind))].sort(), ['landing', 'rail', 'stringer', 'tread']);
+});
+
 test('defaults pass the IBC screen (no failures) for the in-code layouts', () => {
   for (const cfg of ['landing', 'l', 'u', 'tower']) {
     const f = fails(newProject(lib, cfg));

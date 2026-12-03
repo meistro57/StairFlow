@@ -211,6 +211,12 @@ tfoot td { font-weight: 700; border-bottom: 0; }
 .pill button { border: 0; background: none; height: 32px; min-width: 34px; padding: 0 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink-2); }
 .pill button:hover { color: var(--ink); background: var(--sheet-2); }
 .pill button[aria-pressed=true] { background: var(--chrome); color: #fff; }
+.pill .swatch { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border-radius: 6px; cursor: pointer; font-weight: 500; color: var(--ink-2); }
+.pill .swatch:hover { color: var(--ink); background: var(--sheet-2); }
+.pill .swatch input[type=color] { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.pill .swatch input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.pill .swatch input[type=color]::-webkit-color-swatch { border: 1px solid var(--line-2); border-radius: 50%; }
+.pill .swatch input[type=color]::-moz-color-swatch { border: 1px solid var(--line-2); border-radius: 50%; }
 .views { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
 .views.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .view { position: relative; overflow: hidden; }
@@ -270,6 +276,7 @@ dialog.narrow { width: min(560px, calc(100vw - 32px)); }
 .lib-tools .inp { width: auto; height: 36px; font-size: 14px; }
 .lib-table .inp { height: 32px; font-size: 14px; padding: 0 8px; border-radius: 6px; }
 .lib-table td { padding: 4px 6px; }
+.lib-table .showall { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .formgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
 .formgrid .q { margin-top: 10px; }
 .projlist { display: flex; flex-direction: column; gap: 8px; }

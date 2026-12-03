@@ -119,6 +119,14 @@ $('selInfo').addEventListener('click', (e) => {
   if (b.dataset.sel === 'clear') return app.select(null);
   app.wizard.go(STEPS.findIndex((s) => s.id === b.dataset.sel));
 });
+app.editMember = (sel) => {
+  if (!sel) return;
+  const el = elementOf(sel.el);
+  app.select(el ? sel : null);
+  const step = { stringer: 'build', tread: 'build', rail: 'rails', landing: 'landings' }[sel.kind] || (el?.n ? 'rise' : 'landings');
+  const i = STEPS.findIndex((s) => s.id === step);
+  if (i >= 0) app.wizard.go(i);
+};
 
 // --------------------------------------------------------------- exports
 const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -192,7 +200,8 @@ function setMode(m) {
   $('view2d').classList.toggle('hidden', m === '3d');
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   $('camPill').style.display = m === 'plan' || m === 'elev' ? 'none' : '';
-  $('viewHint').textContent = m === '3d' ? 'Drag to orbit · right-drag to pan · scroll to zoom · click a flight or landing' : 'Drag to pan · scroll to zoom · double-click to fit · click a flight or landing';
+  $('canvasPill').style.display = m === 'plan' || m === 'elev' ? 'none' : '';
+  $('viewHint').textContent = m === '3d' ? 'Drag to orbit · right-drag to pan · scroll to zoom · click to select · double-click a member to edit' : 'Drag to pan · scroll to zoom · double-click to fit · click a flight or landing';
   requestAnimationFrame(() => { app.viewer.resize(); if (!app.viewer.userMoved) app.viewer.setCam('iso'); app.view2d.fit(!app.view2d.userMoved); app.view2d.redraw(); });
 }
 document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
@@ -215,7 +224,14 @@ function applyTheme(pref) {
   app.themePref = pref; app.storage.prefs.set('sf.theme', pref);
   if (pref === 'auto') { if (viewerTheme) document.documentElement.dataset.theme = viewerTheme; else delete document.documentElement.dataset.theme; }
   else document.documentElement.dataset.theme = pref;
+  syncViewerTheme();
+}
+function syncCanvasSwatch() {
+  const input = $('canvasColor'); if (input) input.value = app.storage.prefs.get('sf.canvas') || app.viewer.themeCanvasColor();
+}
+function syncViewerTheme() {
   app.viewer.setTheme(isDark());
+  if (!app.storage.prefs.get('sf.canvas')) syncCanvasSwatch();
 }
 
 // --------------------------------------------------------------- menus
@@ -276,6 +292,7 @@ function showHelp() {
     <li><b>Stringers</b> — channel, plate or monostringer; every tread card shows this stair's price with that tread.</li>
     <li><b>Landings / Rails / Connect</b> — defaults are a typical commercial pan stair; change what the job needs.</li>
     <li><b>Review</b> — markups, tread alternates, then open the proposal and print it to PDF.</li></ol>
+    <p>In <b>3D</b>, click to select a flight or landing; double-click a stringer, tread, rail or landing to jump to the step that edits it.</p>
     <p>The <b>Elevation</b> view unfolds the stair along the walking line with riser / tread dims and stringer lengths. The <b>Cut list</b> tab gives overall piece lengths.</p>
     <p>Load real prices once in <b>Libraries → Parts catalog</b> (CSV import works) and tune <b>Labor & rates</b> to your shop.</p>` });
 }
@@ -300,7 +317,7 @@ async function boot() {
   app.store = createStore(project, lib);
   viewerTheme = document.documentElement.dataset.theme || null;
 
-  app.viewer = new Viewer3D($('view3d'), { onPick: (s) => app.select(s) });
+  app.viewer = new Viewer3D($('view3d'), { onPick: (s) => app.select(s), onDblPick: (s) => app.editMember(s) });
   app.view2d = new View2D($('view2d'), { onPick: (s) => app.select(s) });
   app.wizard = new Wizard(app);
   app.summary = new SummaryPanel(app);
@@ -309,8 +326,20 @@ async function boot() {
   app.openProposal = () => openProposal(app);
 
   applyTheme(app.storage.prefs.get('sf.theme') || 'auto');
-  new MutationObserver(() => { if (app.themePref === 'auto') { viewerTheme = document.documentElement.dataset.theme || null; app.viewer.setTheme(isDark()); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => app.viewer.setTheme(isDark()));
+  const savedCanvas = app.storage.prefs.get('sf.canvas');
+  if (savedCanvas) app.viewer.setCanvasColor(savedCanvas);
+  syncCanvasSwatch();
+  $('canvasColor').addEventListener('input', (e) => {
+    app.viewer.setCanvasColor(e.target.value);
+    app.storage.prefs.set('sf.canvas', e.target.value);
+  });
+  $('canvasReset').onclick = () => {
+    app.viewer.setCanvasColor(null);
+    app.storage.prefs.del('sf.canvas');
+    syncCanvasSwatch();
+  };
+  new MutationObserver(() => { if (app.themePref === 'auto') { viewerTheme = document.documentElement.dataset.theme || null; syncViewerTheme(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncViewerTheme());
   renderMenus();
 
   app.store.on(schedule);

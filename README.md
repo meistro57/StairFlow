@@ -110,10 +110,10 @@ stairflow -dev                        # serve the app files from disk — edit J
 
 ### The views
 
-- **3D:** drag to orbit, right-drag to pan, scroll to zoom. *Iso / Front / Side / Top* snap the camera. Click a flight or landing to select it.
+- **3D:** drag to orbit, right-drag to pan, scroll to zoom. *Iso / Front / Side / Top* snap the camera. Click a flight or landing to select it; double-click a stringer, tread, rail or landing to jump to the step that edits it.
 - **Plan:** flights with nosing lines and UP arrows, landings with elevations, guards, posts, handrails, walls, and the floor opening above. Towers show the typical story.
 - **Elevation:** the stair unfolded along the walking line. It shows the tread and riser profile, the stringer profiles with their lengths, the guard and handrail lines, landings and floors, `nR @ r` and `nT @ g` dims, and angles. Straight stairs under a slab also show the 80" headroom line and where the opening starts.
-- **Site** toggles floors, slabs and walls. **Dims** toggles labels.
+- **Site** toggles floors, slabs and walls. **Dims** toggles labels. **Canvas** sets the 3D background color; **Auto** returns it to the page theme.
 
 ### The estimate panel
 

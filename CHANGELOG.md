@@ -5,6 +5,13 @@ All notable changes to StairFlow. Versions follow [semantic versioning](https://
 **major** = anything that changes a saved bid's price or breaks a saved file.
 The version shows in the app header next to **Issues**.
 
+## [1.1.0] — 2026-12-03
+
+### Added
+- Double-click a stringer, tread, rail or landing in 3D to jump to the wizard step that edits it.
+- Canvas color swatch in the 3D toolbar, with **Auto** to return to the page theme.
+- Select-all checkbox in Libraries › Sections that follows the active profile, use and search filters.
+
 ## [1.0.0] — 2026-12-03
 
 First release. StairFlow is RailFlow's sister app for steel stairs. It runs on the same shell: the static web app, the optional Go shop server, bid storage, forms, settings and branding, private shop-data import, versioning and the test harness.

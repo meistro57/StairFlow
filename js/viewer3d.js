@@ -13,8 +13,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 const ACCENT = new THREE.Color('#e0592a');
 
 export class Viewer3D {
-  constructor(el, { onPick } = {}) {
-    this.el = el; this.onPick = onPick;
+  constructor(el, { onPick, onDblPick } = {}) {
+    this.el = el; this.onPick = onPick; this.onDblPick = onDblPick;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
@@ -62,6 +62,7 @@ export class Viewer3D {
       ghostWall: new THREE.MeshStandardMaterial({ color: 0xe6e2da, roughness: 1, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }),
     };
     this.finish = new THREE.Color('#1d1f22');
+    this.canvasColor = null;
     this.show = { context: true, dims: true };
     this.selected = null; this.tags = new Map(); this.fitted = false; this.dirty = true;
 
@@ -73,6 +74,7 @@ export class Viewer3D {
     let down = null;
     r.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
     r.domElement.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) this.pick(e); down = null; });
+    r.domElement.addEventListener('dblclick', (e) => this.dblPick(e));
 
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el);
     const loop = () => { this.raf = requestAnimationFrame(loop); const moved = this.controls.update(); if (moved || this.dirty) this.render(); };
@@ -89,8 +91,9 @@ export class Viewer3D {
 
   setTheme(dark) {
     this.dark = dark;
-    this.scene.background = new THREE.Color(dark ? 0x15181c : 0xeef1f3);
-    this.scene.fog = new THREE.Fog(dark ? 0x15181c : 0xeef1f3, 3000, 9000);
+    const bg = this.canvasColor || (dark ? 0x15181c : 0xeef1f3);
+    this.scene.background = new THREE.Color(bg);
+    this.scene.fog = new THREE.Fog(bg, 3000, 9000);
     this.ground.material.color.set(dark ? 0x1d2126 : 0xdfe3e6);
     this.scene.remove(this.grid); this.grid.geometry.dispose(); this.grid.material.dispose();
     this.grid = new THREE.GridHelper(2400, 200, dark ? 0x323840 : 0xc4c9ce, dark ? 0x262b31 : 0xd3d7db);
@@ -99,6 +102,14 @@ export class Viewer3D {
     this.mats.wall.color.set(dark ? 0x3a3936 : 0xe6e2da); this.mats.ghost.color.set(dark ? 0x55524c : 0xd9d4ca); this.mats.ghostWall.color.set(dark ? 0x45433f : 0xe6e2da);
     this.dirty = true;
   }
+  setCanvasColor(hex) {
+    this.canvasColor = hex || null;
+    const bg = this.canvasColor || (this.dark ? 0x15181c : 0xeef1f3);
+    this.scene.background = new THREE.Color(bg);
+    if (this.scene.fog) this.scene.fog.color.set(bg);
+    this.dirty = true;
+  }
+  themeCanvasColor() { return this.dark ? '#15181c' : '#eef1f3'; }
   setFinish(hex, metal, rough) { this.finish.set(hex); this.mats.metal.metalness = metal; this.mats.metal.roughness = rough; this.mats.mesh.color.set(hex).multiplyScalar(1.3); this.recolor(); }
   setShow(k, v) { this.show[k] = v; this.ctxGroup.visible = this.show.context; this.lblGroup.visible = this.show.dims; this.dirty = true; }
 
@@ -238,14 +249,16 @@ export class Viewer3D {
     this.controls.target.copy(c);
     this.controls.update(); this.dirty = true;
   }
-  pick(e) {
+  tagAt(e) {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const v = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     const ray = new THREE.Raycaster(); ray.setFromCamera(v, this.camera);
     const hits = ray.intersectObjects(this.railGroup.children, false);
     const h = hits.find((x) => x.instanceId != null || x.object.userData.tag);
-    this.onPick?.(h ? (h.instanceId != null ? h.object.userData.tags?.[h.instanceId] : h.object.userData.tag) || null : null);
+    return h ? (h.instanceId != null ? h.object.userData.tags?.[h.instanceId] : h.object.userData.tag) || null : null;
   }
+  pick(e) { this.onPick?.(this.tagAt(e)); }
+  dblPick(e) { this.onDblPick?.(this.tagAt(e)); }
   /** Render a framed iso image at a fixed size without disturbing the user's camera. */
   snapshot(w = 1400, h = 860, view = 'iso') {
     const r = this.renderer, cam = this.camera, ow = this.el.clientWidth, oh = this.el.clientHeight;

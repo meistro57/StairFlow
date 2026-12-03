@@ -134,7 +134,8 @@ export function buildModel(project, lib, layout) {
 
   // =============================================================== FLIGHTS
   for (const F of layout.flights) {
-    const tag = { el: F.id };
+    const tag = { el: F.id, kind: 'stringer' };
+    const tagTread = { el: F.id, kind: 'tread' };
     const fd = out.flightData[F.id] = { treadLb: 0, concreteLb: 0 };
     const m = F.r / F.g, sec_ = 1 / Math.cos(F.theta);
 
@@ -190,10 +191,10 @@ export function buildModel(project, lib, layout) {
       out.counts.treads++;
       if (T.type === 'pan') {
         const sh = SHEET[T.gauge] || SHEET['12ga'], fill = +T.fill || 1.5;
-        box(A(tw0, zTop - fill / 2), A(tw1, zTop - fill / 2), depth, fill, 'concrete', tag);
-        box(A(tw0, zTop - fill - sh.t / 2), A(tw1, zTop - fill - sh.t / 2), depth, sh.t, 'metal', tag);
-        box(P3(F, s0 + 0.1, tw0, zTop - fill / 2), P3(F, s0 + 0.1, tw1, zTop - fill / 2), sh.t * 2, fill + sh.t, 'metal', tag);
-        if (T.nosing === 'abrasive') box(P3(F, s0 + 1.6, tw0, zTop + 0.04), P3(F, s0 + 1.6, tw1, zTop + 0.04), 3, 0.08, 'abrasive', tag);
+        box(A(tw0, zTop - fill / 2), A(tw1, zTop - fill / 2), depth, fill, 'concrete', tagTread);
+        box(A(tw0, zTop - fill - sh.t / 2), A(tw1, zTop - fill - sh.t / 2), depth, sh.t, 'metal', tagTread);
+        box(P3(F, s0 + 0.1, tw0, zTop - fill / 2), P3(F, s0 + 0.1, tw1, zTop - fill / 2), sh.t * 2, fill + sh.t, 'metal', tagTread);
+        if (T.nosing === 'abrasive') box(P3(F, s0 + 1.6, tw0, zTop + 0.04), P3(F, s0 + 1.6, tw1, zTop + 0.04), 3, 0.08, 'abrasive', tagTread);
         addSheet(`sheet-${T.gauge}`, sh, W * (depth + fill + 0.5), 'pan tread', 'sheet');
         const cf = W * depth * fill / 1728; out.concreteCF += cf; fd.concreteLb += cf * 150; fd.treadLb += W * (depth + fill) / 144 * sh.psf;
         if (!mono) addLin(carrierL, 2 * (depth - 1), 'tread carrier');
@@ -203,16 +204,16 @@ export function buildModel(project, lib, layout) {
         const nb = Math.max(2, Math.floor((depth - 1.25) / 1.1875) + 1);
         for (let b = 0; b < nb; b++) {
           const s = s0 + 1.25 + b * 1.1875 + 0.1; if (s > s1 - 0.1) break;
-          box(P3(F, s, tw0 + 0.3, zTop - gr.h / 2), P3(F, s, tw1 - 0.3, zTop - gr.h / 2), gr.t, gr.h, 'grating', tag);
+          box(P3(F, s, tw0 + 0.3, zTop - gr.h / 2), P3(F, s, tw1 - 0.3, zTop - gr.h / 2), gr.t, gr.h, 'grating', tagTread);
         }
-        box(P3(F, s0 + 0.625, tw0 + 0.3, zTop - gr.h / 2), P3(F, s0 + 0.625, tw1 - 0.3, zTop - gr.h / 2), 1.25, gr.h, 'checker', tag);
-        for (const lat of [tw0 + 0.15, tw1 - 0.15]) box(P3(F, s0, lat, zTop - gr.h / 2 - 0.5), P3(F, s1, lat, zTop - gr.h / 2 - 0.5), 0.25, gr.h + 1, 'grating', tag, F.v);
+        box(P3(F, s0 + 0.625, tw0 + 0.3, zTop - gr.h / 2), P3(F, s0 + 0.625, tw1 - 0.3, zTop - gr.h / 2), 1.25, gr.h, 'checker', tagTread);
+        for (const lat of [tw0 + 0.15, tw1 - 0.15]) box(P3(F, s0, lat, zTop - gr.h / 2 - 0.5), P3(F, s1, lat, zTop - gr.h / 2 - 0.5), 0.25, gr.h + 1, 'grating', tagTread, F.v);
         addPart('gratingTread', W / 12); addPart('treadBolt', mono ? 0 : 4);
         const lb = W * depth / 144 * gratingPsf(T.grating); out.gratingLb += lb; fd.treadLb += lb;
       } else if (T.type === 'checker' || T.type === 'plate') {
         const spec = T.type === 'checker' ? (FLOOR_PLATE[T.checker] || FLOOR_PLATE['1/4']) : (STAIR_PLATE[T.plate] || STAIR_PLATE['3/8']);
-        box(A(tw0, zTop - spec.t / 2), A(tw1, zTop - spec.t / 2), depth, spec.t, T.type === 'checker' ? 'checker' : 'metal', tag);
-        if (T.type === 'checker') box(P3(F, s0 + spec.t / 2, tw0, zTop - 0.75), P3(F, s0 + spec.t / 2, tw1, zTop - 0.75), spec.t, 1.5, 'checker', tag);
+        box(A(tw0, zTop - spec.t / 2), A(tw1, zTop - spec.t / 2), depth, spec.t, T.type === 'checker' ? 'checker' : 'metal', tagTread);
+        if (T.type === 'checker') box(P3(F, s0 + spec.t / 2, tw0, zTop - 0.75), P3(F, s0 + spec.t / 2, tw1, zTop - 0.75), spec.t, 1.5, 'checker', tagTread);
         addSheet(`${T.type}-${T.type === 'checker' ? T.checker : T.plate}`, spec, W * (depth + (T.type === 'checker' ? 1.5 : 0)), 'tread', T.type === 'checker' ? 'floorPlate' : 'plate');
         if (!mono) addLin(carrier2, 2 * (depth - 1), 'tread carrier');
         if (T.type === 'checker') addLin(carrierL, W, 'nosing stiffener');
@@ -221,7 +222,7 @@ export function buildModel(project, lib, layout) {
       if (mono) {
         // tread arm: plate under each tread, welded to the tube
         const armL = Math.max(12, W - 6);
-        box(P3(F, sc, -armL / 2, zTop - tT - 1), P3(F, sc, armL / 2, zTop - tT - 1), 0.5, 2, 'metal', tag);
+        box(P3(F, sc, -armL / 2, zTop - tT - 1), P3(F, sc, armL / 2, zTop - tT - 1), 0.5, 2, 'metal', tagTread);
         addPlate('ARM', 1, { name: `Tread arm PL 1/2 x 3 x ${Math.round(armL)}"`, w: 3, l: armL, t: 0.5 });
         out.counts.monoArms++;
       }
@@ -231,7 +232,7 @@ export function buildModel(project, lib, layout) {
       for (let k = 0; k < F.n; k++) {
         if (k === F.n - 1 && !F.endOn) continue; // top riser at a slab edge: by others
         const s = k * F.g, zLo = F.z0 + k * F.r, zHi = F.z0 + (k + 1) * F.r - tT;
-        box(P3(F, s + sh.t / 2, tw0, (zLo + zHi) / 2), P3(F, s + sh.t / 2, tw1, (zLo + zHi) / 2), sh.t, Math.max(0.5, zHi - zLo), 'metal', tag);
+        box(P3(F, s + sh.t / 2, tw0, (zLo + zHi) / 2), P3(F, s + sh.t / 2, tw1, (zLo + zHi) / 2), sh.t, Math.max(0.5, zHi - zLo), 'metal', tagTread);
         out.counts.risers++;
         if (T.type !== 'pan') addSheet('sheet-10ga', SHEET['10ga'], W * F.r, 'riser', 'sheet');
         else addSheet(`sheet-${T.gauge}`, sh, W * F.r, 'pan riser', 'sheet');
@@ -247,7 +248,7 @@ export function buildModel(project, lib, layout) {
   const steelLandings = layout.landings.filter((x) => x.steel);
   const deckT = (deck) => (deck === 'pan' ? (+T.fill || 1.5) + (SHEET['14ga'].t) : deck === 'grating' ? (GRATING[T.grating]?.h || 1.25) : (FLOOR_PLATE['1/4'].t));
   for (const Ld of steelLandings) {
-    const tag = { el: Ld.id };
+    const tag = { el: Ld.id, kind: 'landing' };
     const R = Ld.rect, dx = R.x1 - R.x0, dy = R.y1 - R.y0;
     const dT = deckT(LD.deck), fTop = Ld.z - dT;
     out.counts.landings++; out.counts.landingArea += dx * dy / 144;
@@ -503,7 +504,7 @@ function buildRails(out, project, layout, S, h) {
   // ---------------- draw + count guards ----------------
   const zOn = (seg, t) => seg.za + (seg.zb - seg.za) * t; // base line (nosing / deck) at fraction t
   for (const seg of segs) {
-    const tag = { el: seg.el };
+    const tag = { el: seg.el, kind: 'rail' };
     const L = len2(sub2(seg.b, seg.a)), slopeLen = Math.hypot(L, seg.zb - seg.za), dir = unit2(sub2(seg.b, seg.a));
     const at = (t, dz) => [seg.a[0] + (seg.b[0] - seg.a[0]) * t, seg.a[1] + (seg.b[1] - seg.a[1]) * t, zOn(seg, t) + dz];
     if (seg.kind === 'stair') out.lf.guardStair += slopeLen; else out.lf.guardLevel += slopeLen;
@@ -560,7 +561,7 @@ function buildRails(out, project, layout, S, h) {
 
   // ---------------- posts ----------------
   for (const q of posts) {
-    h.bar(S.rpost, [q.p[0], q.p[1], q.z0], [q.p[0], q.p[1], q.z1], { el: q.el }, [1, 0]);
+    h.bar(S.rpost, [q.p[0], q.p[1], q.z0], [q.p[0], q.p[1], q.z1], { el: q.el, kind: 'rail' }, [1, 0]);
     h.addLin(S.rpost, q.z1 - q.z0, 'rail post');
     out.counts.railPosts++;
     if (q.mount === 'side') { h.addPlate('PL4x8x3/8', 1); h.bolts(2); }
@@ -598,7 +599,7 @@ function buildRails(out, project, layout, S, h) {
       rec.projection = W / 2 - (Math.abs(rec.lat) - hrOD / 2); // into the clear width from the stringer face
       const ext = C.hrExtensions && RL.extensions !== false && type !== 'inner';
       const s0 = ext ? -F.g : 0, s1 = F.run;
-      const tag = { el: F.id };
+      const tag = { el: F.id, kind: 'rail' };
       const zc = (s) => nosingZ(F, s) + hrH - hrOD / 2;
       h.bar(S.hrSec, h.P3(F, s0, rec.lat, zc(s0)), h.P3(F, s1, rec.lat, zc(s1)), tag);
       let len = Math.hypot(s1 - s0, zc(s1) - zc(s0));
