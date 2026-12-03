@@ -1,0 +1,92 @@
+{
+ "_readme": "StairFlow shop pack TEMPLATE. Copy to private/<your-shop>.shop-pack.private.json (git-ignored), fill in, then File > Settings & branding > Private shop data > Import. Every block is optional; anything left out keeps its current value. Keys starting with _ are ignored. A RailFlow shop pack imports too.",
+ "stairflow": "shop-pack",
+ "version": 1,
+ "name": "Example Iron Works",
+ "company": {
+  "name": "Example Iron Works",
+  "address": "123 Any Street, Anytown ST 00000",
+  "phone": "555-555-0100",
+  "email": "estimating@example.com",
+  "website": "example.com",
+  "license": "",
+  "_logo": "Paste a data: URL here, or leave logo out and upload it in Settings."
+ },
+ "report": {
+  "title": "Steel stair proposal",
+  "accent": "#e0592a",
+  "priceFormat": "tax",
+  "footer": "Prices valid 30 days. Progress billing per AIA G702.",
+  "signatureLabel": "Accepted by (customer) / date"
+ },
+ "rates": {
+  "_note": "Same shape as Libraries > Labor & rates. Only list what differs from the defaults.",
+  "labor": {
+   "shopRate": 95,
+   "fieldRate": 105,
+   "draftRate": 95,
+   "crewSize": 3
+  },
+  "material": {
+   "perLb": 1.25,
+   "perLbByFamily": {
+    "tube": 1.35,
+    "structural": 1.15
+   },
+   "platePerLb": 1.2,
+   "sheetPerLb": 1.2
+  },
+  "production": {
+   "fabPerStringer": 3,
+   "installPerFlight": 10
+  },
+  "finish": {
+   "galv": {
+    "perLb": 0.6,
+    "weightFactor": 1.06,
+    "minCharge": 400
+   }
+  },
+  "markup": {
+   "materialPct": 20,
+   "overheadPct": 0,
+   "contingencyPct": 5,
+   "profitPct": 10,
+   "taxOnMaterialPct": 10.25
+  },
+  "other": {
+   "engineeringAllowance": 2500
+  }
+ },
+ "sections": [
+  {
+   "_note": "Optional custom sizes. Channels need d, w (flange), tw, tf and wtPerFt.",
+   "key": "C_MC12x14.3_ex",
+   "name": "MC12 x 14.3 (example)",
+   "shape": "chan",
+   "family": "mc",
+   "d": 12,
+   "w": 2.12,
+   "tw": 0.25,
+   "tf": 0.313,
+   "t": 0.25,
+   "wtPerFt": 14.3,
+   "uses": [
+    "stringer",
+    "frame"
+   ],
+   "stockFt": 40
+  }
+ ],
+ "catalog": [
+  {
+   "id": "p001",
+   "role": "gratingTread",
+   "mfr": "McNichols",
+   "partNo": "",
+   "name": "Grating tread 19-W-4, checker-plate nosing, end plates, galv",
+   "unit": "ft",
+   "price": 32.5
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "stairflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StairFlow — steel stair layout and estimating (static web app). Tests use Node's built-in runner; no dependencies required.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "serve": "python3 serve.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- filename: index.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StairFlow Estimator</title>
+<meta name="description" content="Lay out steel stairs in 3D and price them: pan, grating and plate stairs, landings, stair towers, guards and handrails, screened against IBC / IRC / OSHA.">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1e22'/%3E%3Cpath d='M5 26h6v-6h6v-6h6V8h5' fill='none' stroke='%23e0592a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" aria-label="StairFlow Estimator">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#262a30"/><path d="M5 26h6v-6h6v-6h6V8h5" fill="none" stroke="#e0592a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    StairFlow <small>Estimator</small>
+  </div>
+  <nav class="menus" id="menus" aria-label="Main menu"></nav>
+  <input class="projname" id="projName" aria-label="Project name" spellcheck="false">
+  <span class="savestate" id="saveState">Not saved</span>
+  <a class="issueslink" href="https://github.com/meistro57/StairFlow/issues" target="_blank" rel="noopener" title="StairFlow issues on GitHub" aria-label="StairFlow issues on GitHub">Issues</a>
+  <a class="verlink" id="appVersion" href="https://github.com/meistro57/StairFlow/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's new in this version">v</a>
+  <div class="tb-spacer"></div>
+  <button class="tbtn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="tbtn" id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  <button class="codechip" id="codeChip" title="Code check"><i class="dot"></i><span id="codeChipTxt">Code</span></button>
+  <button class="pricechip tbtn" id="priceChip" title="Show estimate"><b id="tbTotal">$0</b><span id="tbPerLF">— / riser</span></button>
+  <button class="btn primary" id="btnProposal"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="lbl">Proposal</span></button>
+</header>
+
+<main class="app" id="app">
+  <aside class="pane wizard" aria-label="Questionnaire">
+    <div class="steps" id="steps" role="tablist"></div>
+    <div class="step-head" id="stepHead"></div>
+    <div class="step-body" id="stepBody"></div>
+    <div class="step-foot">
+      <button class="btn" id="btnBack">Back</button>
+      <button class="btn primary" id="btnNext">Next</button>
+    </div>
+  </aside>
+
+  <section class="stage" aria-label="Model views">
+    <div class="stage-bar">
+      <div class="pill" role="group" aria-label="View mode">
+        <button data-mode="3d" aria-pressed="true">3D</button>
+        <button data-mode="plan" aria-pressed="false">Plan</button>
+        <button data-mode="elev" aria-pressed="false" title="Elevation unfolded along the walking line">Elevation</button>
+        <button data-mode="split" aria-pressed="false">Split</button>
+      </div>
+      <div class="pill" role="group" aria-label="Camera" id="camPill">
+        <button data-cam="iso" title="Isometric">Iso</button>
+        <button data-cam="front" title="Front">Front</button>
+        <button data-cam="side" title="Side">Side</button>
+        <button data-cam="top" title="Top">Top</button>
+      </div>
+      <div class="pill" role="group" aria-label="Show">
+        <button data-show="context" aria-pressed="true" title="Show floors, slabs and walls">Site</button>
+        <button data-show="dims" aria-pressed="true" title="Show dimensions">Dims</button>
+      </div>
+    </div>
+    <div class="views" id="views">
+      <div class="view" id="view3d"></div>
+      <div class="view plan hidden" id="view2d"></div>
+    </div>
+    <div class="stage-foot">
+      <div class="selinfo" id="selInfo" hidden></div>
+      <div class="hint" id="viewHint">Drag to orbit · right-drag to pan · scroll to zoom · click a flight or landing</div>
+    </div>
+  </section>
+
+  <aside class="pane summary" id="summary" aria-label="Estimate"></aside>
+</main>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printRoot"></div>
+<noscript><p style="padding:20px">StairFlow needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
