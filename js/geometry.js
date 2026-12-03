@@ -125,6 +125,7 @@ export function buildModel(project, lib, layout) {
   };
   const addPart = (role, q) => { if (q > 0) out.bom.parts[role] = (out.bom.parts[role] || 0) + q; };
   const anchors = (q) => { addPart('anchor', q); out.counts.anchors += q; };
+  const wallAnchors = (q) => { addPart('wallAnchor', q); out.counts.anchors += q; };
   const bolts = (q) => { addPart('bolt', q); out.counts.bolts += q; };
 
   const box = (a, b, w, d, mat, tag, side) => out.members.push({ g: 'box', mat, a, b, w, d, side, tag });
@@ -331,7 +332,7 @@ export function buildModel(project, lib, layout) {
   }
 
   // =============================================================== RAILS
-  buildRails(out, project, layout, { rpost, topSec, botSec, picketSec, hbarSec, midSec, hrSec, strSec, frameSec, tT, C, W, Wo, bf, mono, deckT: deckT(LD.deck) }, { box, cyl, bar, addLin, addPlate, addPart, anchors, bolts, P3 });
+  buildRails(out, project, layout, { rpost, topSec, botSec, picketSec, hbarSec, midSec, hrSec, strSec, frameSec, tT, C, W, Wo, bf, mono, deckT: deckT(LD.deck) }, { box, cyl, bar, addLin, addPlate, addPart, anchors, wallAnchors, bolts, P3 });
 
   // weights for the structure screen
   for (const F of layout.flights) {
@@ -616,7 +617,7 @@ function buildRails(out, project, layout, S, h) {
       if (rec.kind === 'wall') {
         out.lf.wallRail += len;
         const nbk = Math.max(2, Math.ceil(len / Math.max(24, +RL.bracketSpacing || 48)) + 1);
-        h.addPart('wallBracket', nbk); out.counts.wallBrackets += nbk; h.anchors(nbk * 2);
+        h.addPart('wallBracket', nbk); out.counts.wallBrackets += nbk; h.wallAnchors(nbk * 2);
         for (let b = 0; b < nbk; b++) { const s = s0 + 3 + (s1 - s0 - 6) * b / (nbk - 1); const p = h.P3(F, s, rec.lat, zc(s) - hrOD / 2 - 1.5); const q = h.P3(F, s, sg * (Wo / 2 + 1), zc(s) - hrOD / 2 - 1.5); h.box(p, q, 0.4, 0.75, 'metal', tag); }
         h.addPart('railReturn', 2);
       } else {

@@ -85,6 +85,7 @@ export class Wizard {
     }
     if (path === 'finish') { if (v === 'galv') p.color = 'galv'; else if (p.color === 'galv') p.color = v === 'primer' ? 'primer' : 'gray'; if (v === 'primer' && !['primer', 'gray'].includes(p.color)) p.color = 'primer'; }
     if (path === 'fittingsMfr') p.parts = {};
+    if (path === 'layout.wallMaterial') delete p.parts.wallAnchor;
     if (path === 'layout.config') this.app.refitNext = true;
     this.app.store.emit('project');
     if (kind !== 'text' && kind !== 'range') this.pending = true;
@@ -238,7 +239,8 @@ export class Wizard {
         ${RL.style !== 'rails' ? fLen('rails.bottomGap', 'Gap under the bottom rail', { min: 0, max: 6, step: 0.25 }) : ''}</div></div>
       <div class="group"><h3>Handrails</h3>
         ${fSeg('rails.hrSides', 'Handrail sides', [['code', 'As code requires'], ['both', 'Both sides'], ['one', 'One side'], ['none', 'None']])}
-        <div class="grid2">${fSelect('rails.handrail', 'Handrail', this.secOptions(['handrail']))}${fLen('rails.bracketSpacing', 'Wall bracket spacing', { min: 24, max: 72 })}</div>
+        <div class="grid2">${fSelect('rails.handrail', 'Handrail', this.secOptions(['handrail']))}${fLen('rails.bracketSpacing', 'Wall bracket spacing', { min: 24, max: 72 })}
+          ${RL.wallRails ? fSelect('layout.wallMaterial', 'Wall material for wall brackets', [['concrete', 'Concrete / grout'], ['masonry', 'CMU / brick'], ['steel', 'Steel / building frame'], ['wood', 'Wood / blocking']]) : ''}</div>
         ${fToggle('rails.wallRails', 'Wall rails on wall sides')}${fToggle('rails.extensions', 'Handrail extensions', { help: 'IBC: 12" level at top, one tread at the bottom.' })}${this.app.layout?.opening ? fToggle('rails.openingGuard', 'Guard the floor opening at the top', { help: 'Level guard on the upper floor around the stair opening where the stair’s own guards don’t cover it.' }) : ''}</div>
       ${this.liveChecks(['Guards', 'Handrails'])}`;
   }
@@ -249,7 +251,8 @@ export class Wizard {
     const rows = roles.map((role) => {
       const line = est.parts.find((x) => x.role === role);
       const cur = resolvePart(p, this.lib, role);
-      const opts = this.lib.catalog.filter((x) => x.role === role);
+      const wallMat = p.layout.wallMaterial || 'concrete';
+      const opts = this.lib.catalog.filter((x) => x.role === role && (role !== 'wallAnchor' || !x.wallMat || x.wallMat === wallMat));
       return `<tr><td><b style="font-weight:600">${esc(ROLES[role]?.label || role)}</b><br><select class="inp" style="height:34px;font-size:14px;margin-top:4px" data-bind="parts.${role}" data-kind="select" aria-label="${esc(ROLES[role]?.label || role)}">${opts.map((o) => `<option value="${o.id}" ${cur && o.id === cur.id ? 'selected' : ''}>${esc(o.mfr)} — ${esc(o.name)} (${money(o.price, 2)}/${o.unit})</option>`).join('')}</select></td>
         <td class="n">${line ? `${line.qty} ${line.unit}` : ''}<br><b class="num">${line ? money(line.cost) : ''}</b>${line?.placeholder ? '<br><span class="tag ph">placeholder</span>' : ''}</td></tr>`;
     }).join('');

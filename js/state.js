@@ -64,7 +64,7 @@ export function defaultLayout() {
     landingDepth: 48, gap: 4,
     topArrival: 'slab', topCondition: 'opening', topLandingDepth: 48,
     floorLandings: 'steel', floorLandingDepth: 48,
-    enclosure: 'none',
+    enclosure: 'none', wallMaterial: 'concrete',
     slab: 8, openingMode: 'auto', openingLen: 144,
   };
 }

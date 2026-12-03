@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newProject, defaultLibrary } from '../js/state.js';
-import { runAll, compareTreads } from '../js/estimate.js';
+import { runAll, compareTreads, resolvePart } from '../js/estimate.js';
 import { codeCheck, checkSummary } from '../js/codecheck.js';
 
 const lib = defaultLibrary();
@@ -88,6 +88,20 @@ test('IRC one side handrail; IBC both sides', () => {
   p.code.basis = 'IRC2021'; p.rails.stairGuardHeight = 34; p.rails.guardHeight = 36;
   ({ model } = runAll(p, lib));
   assert.equal(Object.keys(model.hr.F1).length, 1);
+});
+
+test('wall bracket fasteners follow the selected wall material', () => {
+  const p = newProject(lib, 'straight'); p.layout.ftf = 120; p.layout.enclosure = 'both';
+  for (const mat of ['concrete', 'masonry', 'steel', 'wood']) {
+    p.layout.wallMaterial = mat;
+    assert.equal(resolvePart(p, lib, 'wallAnchor').wallMat, mat);
+    const { model, est } = runAll(p, lib);
+    assert.ok(model.bom.parts.wallAnchor > 0, `${mat}: no wall bracket fasteners`);
+    assert.equal(est.parts.find((x) => x.role === 'wallAnchor')?.part?.wallMat, mat);
+  }
+  p.parts.wallAnchor = lib.catalog.find((x) => x.role === 'wallAnchor' && x.wallMat === 'concrete').id;
+  p.layout.wallMaterial = 'masonry';
+  assert.equal(resolvePart(p, lib, 'wallAnchor').wallMat, 'masonry');
 });
 
 test('tread alternates cover all four tread types', () => {

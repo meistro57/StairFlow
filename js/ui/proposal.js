@@ -39,6 +39,8 @@ export function scopeLines(app) {
   out.push(`Finish: ${lib.rates.finish[p.finish]?.name || p.finish}${p.finish !== 'galv' ? `, ${FINISH_COLORS[p.color]?.name.toLowerCase() || p.color}` : ''}.`);
   const anchor = m.bom.parts.anchor ? resolvePart(p, lib, 'anchor') : null;
   if (anchor) out.push(`Anchors: ${anchor.name.replace(/, zinc$/, '')}.`);
+  const wallAnchor = m.bom.parts.wallAnchor ? resolvePart(p, lib, 'wallAnchor') : null;
+  if (wallAnchor) out.push(`Wall bracket fasteners: ${wallAnchor.name}.`);
   if (p.scopeNotes?.trim()) out.push(...p.scopeNotes.trim().split('\n').filter(Boolean));
   return out;
 }

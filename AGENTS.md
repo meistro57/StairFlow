@@ -123,3 +123,5 @@ Key conventions:
 - The Libraries › Sections select-all checkbox toggles every section matching the current filter, not only the first 400 rendered rows.
 - `layout.topArrival` chooses a slab or steel platform; `layout.topCondition` (`opening`, `edge`, `none`) chooses what is above a slab arrival. `resolveStair` derives `topOpen`; geometry and code checks read that, not `topCondition` directly.
 - Plan and elevation use a fixed paper palette in `draw2d.js` (white sheet, black lines) so they do not follow the app theme. Keep the on-screen CSS and the SVG export palette in sync.
+- Wall bracket fasteners use the separate `wallAnchor` catalog role, filtered by `layout.wallMaterial`; do not reuse the concrete `anchor` role for wall brackets.
+- `Viewer3D` keeps the ground and grid just below the slab top (`SURFACE_Y`, `GRID_Y`) so the site plane does not clip the base slab.

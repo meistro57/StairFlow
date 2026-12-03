@@ -5,6 +5,14 @@ All notable changes to StairFlow. Versions follow [semantic versioning](https://
 **major** = anything that changes a saved bid's price or breaks a saved file.
 The version shows in the app header next to **Issues**.
 
+## [1.3.0] — 2026-12-03
+
+### Added
+- Wall material selection for wall-mounted handrails; wall bracket fasteners filter to the selected wall material.
+
+### Fixed
+- Dropped the 3D ground plane an inch so it no longer clips the base slab.
+
 ## [1.2.0] — 2026-12-03
 
 ### Added

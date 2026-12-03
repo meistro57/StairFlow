@@ -11,6 +11,8 @@ import { ftIn } from './util.js';
 const W = (p) => new THREE.Vector3(p[0], p[2], p[1]); // plan [x,y,z] -> world (x, up, y)
 const UP = new THREE.Vector3(0, 1, 0);
 const ACCENT = new THREE.Color('#e0592a');
+const SURFACE_Y = -1;   // ground below the slab top, so the two don't clip
+const GRID_Y = -0.95;
 
 export class Viewer3D {
   constructor(el, { onPick, onDblPick } = {}) {
@@ -38,8 +40,8 @@ export class Viewer3D {
     scene.add(sun, sun.target);
 
     this.ground = new THREE.Mesh(new THREE.CircleGeometry(4000, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 1 }));
-    this.ground.receiveShadow = true; scene.add(this.ground);
-    this.grid = new THREE.GridHelper(2400, 200, 0xc4c9ce, 0xd3d7db); this.grid.position.y = 0.05; this.grid.material.transparent = true; this.grid.material.opacity = 0.55; scene.add(this.grid);
+    this.ground.position.y = SURFACE_Y; this.ground.receiveShadow = true; scene.add(this.ground);
+    this.grid = new THREE.GridHelper(2400, 200, 0xc4c9ce, 0xd3d7db); this.grid.position.y = GRID_Y; this.grid.material.transparent = true; this.grid.material.opacity = 0.55; scene.add(this.grid);
 
     this.ctxGroup = new THREE.Group(); this.railGroup = new THREE.Group(); this.lblGroup = new THREE.Group(); this.solidMeshes = [];
     scene.add(this.ctxGroup, this.railGroup, this.lblGroup);
@@ -97,7 +99,7 @@ export class Viewer3D {
     this.ground.material.color.set(dark ? 0x1d2126 : 0xdfe3e6);
     this.scene.remove(this.grid); this.grid.geometry.dispose(); this.grid.material.dispose();
     this.grid = new THREE.GridHelper(2400, 200, dark ? 0x323840 : 0xc4c9ce, dark ? 0x262b31 : 0xd3d7db);
-    this.grid.position.y = 0.05; this.grid.material.transparent = true; this.grid.material.opacity = 0.55; this.scene.add(this.grid);
+    this.grid.position.y = GRID_Y; this.grid.material.transparent = true; this.grid.material.opacity = 0.55; this.scene.add(this.grid);
     this.hemi.groundColor.set(dark ? 0x30302c : 0x8d8a84);
     this.mats.wall.color.set(dark ? 0x3a3936 : 0xe6e2da); this.mats.ghost.color.set(dark ? 0x55524c : 0xd9d4ca); this.mats.ghostWall.color.set(dark ? 0x45433f : 0xe6e2da);
     this.dirty = true;

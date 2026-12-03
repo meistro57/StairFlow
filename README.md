@@ -48,7 +48,7 @@ Every answer rebuilds the stair and the price. Change 12'-0" to 13'-4" and the r
 | **Stringers** | C or MC channel (AISC weights), plate, or HSS monostringer with tread arms — real plumb and level cuts |
 | **Treads** | Concrete-filled pans (10 / 12 / 14 ga, fill depth, cast abrasive nosings) · 19-W-4 bar grating · diamond plate · steel plate — open or closed risers |
 | **Landings** | Channel perimeter + joists, pan / grating / diamond-plate deck, posts to the level below (stacked through towers), hanger rods, wall clips or building steel |
-| **Rails** | Pickets · rake-parallel bars · cable · mesh · top + mid rail; posts side-mounted on the stringers or on the treads; wall rails; IBC extensions; continuous inside rail at switchbacks; guard around the floor opening |
+| **Rails** | Pickets · rake-parallel bars · cable · mesh · top + mid rail; posts side-mounted on the stringers or on the treads; wall rails with wall material selected for the bracket fasteners; IBC extensions; continuous inside rail at switchbacks; guard around the floor opening |
 | **Walls** | Open, wall left / right / both, or a shaft — wall sides get wall rails instead of guards |
 
 ## Quick Start
@@ -104,7 +104,7 @@ stairflow -dev                        # serve the app files from disk — edit J
 | 3 | **Rise & run** | Floor to floor, stories, risers (solve or set), tread, nosing, width, well gap, landing depths, floor opening when there is one |
 | 4 | **Stringers** | Channel / plate / mono and size; top of stringer above nosings; tread type and options — each card prices this stair with that tread |
 | 5 | **Landings** | Frame, joists and spacing, deck, support and post size |
-| 6 | **Rails** | Guard style, heights, post mount and spacing, members, handrail sides, wall rails, extensions, opening guard when there is one |
+| 6 | **Rails** | Guard style, heights, post mount and spacing, members, handrail sides, wall rails, wall material for bracket fasteners, extensions, opening guard when there is one |
 | 7 | **Connect** | Stringer base / top / landing connections, finish and color, preferred maker and per-part overrides |
 | 8 | **Review** | Markups for this bid, tread alternates, proposal text, cut list, BOM |
 

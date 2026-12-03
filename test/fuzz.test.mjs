@@ -21,6 +21,7 @@ test('1,000 random stairs', () => {
     L.riserMode = pick(['auto', 'count']); L.risers = 2 + Math.floor(rnd() * 30); L.targetRiser = range(5, 8);
     L.landingDepth = range(24, 96); L.gap = range(0, 24); L.firstFlight = pick([0, 0, 1, 3, 9]);
     L.enclosure = pick(['none', 'left', 'right', 'both', 'outer']); L.topArrival = pick(['slab', 'landing']);
+    L.topCondition = pick(['opening', 'edge', 'none']); L.wallMaterial = pick(['concrete', 'masonry', 'steel', 'wood']);
     L.openingMode = pick(['auto', 'set']); L.openingLen = range(0, 300); L.floorLandings = pick(['steel', 'slab']);
     p.code.basis = pick(['IBC2021', 'IRC2021', 'OSHA', 'CUSTOM']); p.code.notPublic = rnd() > 0.5;
     p.stringer.type = pick(['channel', 'plate', 'mono']); p.stringer.section = pick(stringerFor[p.stringer.type]); p.stringer.above = range(-1, 4);

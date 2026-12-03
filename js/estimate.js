@@ -10,9 +10,17 @@ import { deepClone } from './util.js';
 
 /** Which catalog part fills each role (override > preferred maker > generic). */
 export function resolvePart(project, lib, role) {
+  const wallMat = project.layout?.wallMaterial || 'concrete';
   const id = project.parts?.[role];
-  if (id) { const p = lib.catalog.find((q) => q.id === id); if (p) return p; }
-  return pickPart(lib.catalog, role, project.fittingsMfr);
+  if (id) {
+    const p = lib.catalog.find((q) => q.id === id);
+    if (p && (role !== 'wallAnchor' || !p.wallMat || p.wallMat === wallMat)) return p;
+  }
+  const pool = role === 'wallAnchor'
+    ? lib.catalog.filter((q) => q.role === role && (!q.wallMat || q.wallMat === wallMat))
+    : lib.catalog;
+  if (role === 'wallAnchor' && !pool.length) return null;
+  return pickPart(pool, role, project.fittingsMfr);
 }
 
 export function estimate(project, lib, model, layout) {

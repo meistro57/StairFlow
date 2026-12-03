@@ -1,6 +1,6 @@
 {
   "name": "stairflow",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "StairFlow — steel stair layout and estimating (static web app). Tests use Node's built-in runner; no dependencies required.",
   "type": "module",
