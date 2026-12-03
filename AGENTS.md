@@ -102,7 +102,8 @@ Key conventions:
 
 ## Server behavior (non-obvious)
 
-- The Go binary embeds `index.html css js vendor fonts` at build time. After editing JS/CSS, rebuild or run with `-dev`; otherwise the binary serves the old embedded copy.
+- The Go binary embeds `index.html css js vendor fonts CHANGELOG.md` at build time. After editing JS/CSS, rebuild or run with `-dev`; otherwise the binary serves the old embedded copy.
+- The header version button fetches `CHANGELOG.md` at runtime. Keep it in the Go embed set, `appRoots` / `APP_ROOTS`, and the Pages workflow, or the dialog shows a load error.
 - Both `main.go`'s `appRoots` and `serve.py`'s `APP_ROOTS` whitelist served paths. A new top-level asset directory needs entries in both, or it will 404.
 - API routes are `GET /api/health`, `GET|PUT|DELETE /api/projects/{id}`, `GET /api/projects`, `GET|PUT /api/library`. Browser code uses relative paths (`api/...`), so it works from the root or a subpath.
 - Server data is `data/projects/<id>.json`, `data/library.json`, and `data/trash/` for deletes; one `.bak` per file. `data/`, `private/`, `*.private.json`, `*shop-pack*.json`, and similar files are git-ignored.

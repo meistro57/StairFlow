@@ -35,12 +35,12 @@ import (
 
 // Only the app's own files are embedded / served — never main.go, data/, .git, etc.
 //
-//go:embed index.html css js vendor fonts
+//go:embed index.html css js vendor fonts CHANGELOG.md
 var webFS embed.FS
 
-var appRoots = map[string]bool{"index.html": true, "css": true, "js": true, "vendor": true, "fonts": true}
+var appRoots = map[string]bool{"index.html": true, "CHANGELOG.md": true, "css": true, "js": true, "vendor": true, "fonts": true}
 
-const version = "1.3.0" // keep in step with js/version.js (test/version.test.mjs)
+const version = "1.4.0" // keep in step with js/version.js (test/version.test.mjs)
 
 var idRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
@@ -311,7 +311,7 @@ func main() {
 			http.NotFound(w, r) // in -dev mode the disk root is the repo: keep data/, .git, etc. private
 			return
 		}
-		if top == "" || strings.HasSuffix(r.URL.Path, ".html") || strings.HasSuffix(r.URL.Path, ".js") || strings.HasSuffix(r.URL.Path, ".css") {
+		if top == "" || strings.HasSuffix(r.URL.Path, ".html") || strings.HasSuffix(r.URL.Path, ".js") || strings.HasSuffix(r.URL.Path, ".css") || strings.HasSuffix(r.URL.Path, ".md") {
 			w.Header().Set("Cache-Control", "no-cache")
 		}
 		files.ServeHTTP(w, r)

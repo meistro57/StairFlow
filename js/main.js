@@ -299,12 +299,44 @@ function showHelp() {
 function showKeys() {
   openDialog({ title: 'Keyboard shortcuts', narrow: true, body: `<table><tbody>${[['Ctrl+Z', 'Undo'], ['Ctrl+Y / Ctrl+Shift+Z', 'Redo'], ['Ctrl+S', 'Save'], ['Ctrl+O', 'Open bids'], ['Ctrl+P', 'Proposal'], ['↑ / ↓ in a length box', 'Nudge'], ['Enter', 'Commit a length'], ['Esc', 'Clear selection']].map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')}</tbody></table>` });
 }
-{ const v = document.getElementById('appVersion'); if (v) { v.textContent = `v${VERSION}`; v.setAttribute('aria-label', `StairFlow version ${VERSION} — changelog`); } }
+function changelogHTML(md) {
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let html = '', list = false;
+  const endList = () => { if (list) { html += '</ul>'; list = false; } };
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) { endList(); continue; }
+    if (line.startsWith('### ')) { endList(); html += `<h3>${inline(line.slice(4))}</h3>`; }
+    else if (line.startsWith('## ')) { endList(); html += `<h2>${inline(line.slice(3))}</h2>`; }
+    else if (line.startsWith('# ')) { endList(); html += `<h1>${inline(line.slice(2))}</h1>`; }
+    else if (line.startsWith('- ')) { if (!list) { html += '<ul>'; list = true; } html += `<li>${inline(line.slice(2))}</li>`; }
+    else { endList(); html += `<p>${inline(line)}</p>`; }
+  }
+  endList();
+  return html;
+}
+async function showChangelog() {
+  let md;
+  try {
+    const r = await fetch('CHANGELOG.md', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+    md = await r.text();
+  } catch (err) {
+    openDialog({ title: `StairFlow ${VERSION}`, narrow: true, body: `<p style="margin:0">Could not load the changelog: ${esc(err.message)}</p>` });
+    return;
+  }
+  openDialog({ title: `StairFlow ${VERSION} — changelog`, body: `<div class="md">${changelogHTML(md)}</div>` });
+}
+{
+  const v = document.getElementById('appVersion');
+  if (v) { v.textContent = `v${VERSION}`; v.setAttribute('aria-label', `StairFlow version ${VERSION} — changelog`); v.onclick = showChangelog; }
+}
 function showAbout() {
-  openDialog({ title: 'About StairFlow Estimator', narrow: true, body: `<p style="margin-top:0"><b>Version ${VERSION}</b> · <a href="https://github.com/meistro57/StairFlow/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p><p>Steel stair layout and pricing — the sister app to RailFlow. Runs entirely on your machine; no data leaves it.</p>
+  const api = openDialog({ title: 'About StairFlow Estimator', narrow: true, body: `<p style="margin-top:0"><b>Version ${VERSION}</b> · <a href="#" data-changelog>What's new</a></p><p>Steel stair layout and pricing — the sister app to RailFlow. Runs entirely on your machine; no data leaves it.</p>
     <p><b>Limits.</b> Code checks screen the selected basis (IBC 2021 by default) — they are not an engineered design. The stringer and landing screens are simple-span bending and deflection under uniform load; connections, anchorage, supporting structure, torsion, vibration and concentrated loads are not checked. Confirm with the AHJ and the engineer of record.</p>
     <p><b>Prices.</b> Purchased-part prices ship as placeholders with blank part numbers. Maker names describe each company's general product families; verify every item against their current catalogs.</p>
     <p style="color:var(--ink-3);font-size:13px">Storage: ${esc(app.storage.label)} · Three.js (MIT) · Barlow fonts (OFL)</p>` });
+  api.root.querySelector('[data-changelog]').onclick = (e) => { e.preventDefault(); showChangelog(); };
 }
 
 // --------------------------------------------------------------- boot

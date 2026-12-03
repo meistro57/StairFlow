@@ -206,7 +206,7 @@ From RailFlow, unchanged or nearly so: the shop server, `serve.py`, storage, for
 
 The app is static and lives at the repo root, so Pages can serve it straight from `main` with no workflow. Go to **Settings › Pages › Build and deployment**, set **Source: Deploy from a branch**, and pick **Branch: `main` / `(root)`**. Every push to `main` then redeploys `https://meistro57.github.io/StairFlow/` within a minute or two. `.nojekyll` makes Pages serve the files as they are.
 
-On the hosted page, bids save in the visitor's browser; the shared shop server only runs locally. If you'd rather publish only the web root (`index.html css js vendor fonts`), use the Actions workflow in [`docs/deploy-pages.yml.example`](docs/deploy-pages.yml.example) instead.
+On the hosted page, bids save in the visitor's browser; the shared shop server only runs locally. If you'd rather publish only the web root (`index.html CHANGELOG.md css js vendor fonts`), use the Actions workflow in [`docs/deploy-pages.yml.example`](docs/deploy-pages.yml.example) instead.
 
 ## Your shop's data stays private
 
@@ -214,7 +214,7 @@ The repo ships structure and templates only. Real prices, shapes databases, shop
 
 ## Versioning
 
-`js/version.js` is the single version. It shows in the header next to **Issues** and in Help › About. `package.json` and `main.go` must match it, and `CHANGELOG.md` needs an entry; `test/version.test.mjs` fails if they drift.
+`js/version.js` is the single version. It shows in the header next to **Issues** and in Help › About; click the header badge to read `CHANGELOG.md` in the app. `package.json` and `main.go` must match it, and `CHANGELOG.md` needs an entry; `test/version.test.mjs` fails if they drift.
 
 ## Tests
 

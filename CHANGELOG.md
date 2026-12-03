@@ -5,6 +5,11 @@ All notable changes to StairFlow. Versions follow [semantic versioning](https://
 **major** = anything that changes a saved bid's price or breaks a saved file.
 The version shows in the app header next to **Issues**.
 
+## [1.4.0] — 2026-12-03
+
+### Added
+- The header version badge opens the in-app changelog dialog instead of linking to GitHub.
+
 ## [1.3.0] — 2026-12-03
 
 ### Added

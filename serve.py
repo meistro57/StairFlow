@@ -24,7 +24,7 @@ import urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Only the app's own files are served — not .git, README, serve.py, data/, etc.
-APP_ROOTS = {'index.html', 'css', 'js', 'vendor', 'fonts'}
+APP_ROOTS = {'index.html', 'CHANGELOG.md', 'css', 'js', 'vendor', 'fonts'}
 
 # Pin the types the app depends on. On Windows, Python's mimetypes can pick up a
 # registry entry that maps .js to text/plain, and browsers refuse to run module
@@ -35,6 +35,7 @@ TYPES = {
     '.mjs': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.json': 'application/json',
+    '.md': 'text/markdown; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.woff2': 'font/woff2',
     '.png': 'image/png',

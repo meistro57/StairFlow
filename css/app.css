@@ -79,7 +79,7 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 .savestate { font: 500 12.5px var(--font-c); color: var(--chrome-ink-2); padding: 0 8px; white-space: nowrap; }
 .issueslink { font: 600 12.5px var(--font-c); color: var(--chrome-ink-2); padding: 0 8px; white-space: nowrap; text-decoration: none; }
 .issueslink:hover { color: #e0592a; text-decoration: underline; }
-.verlink { font: 500 11.5px var(--font-c); color: var(--chrome-ink-2); opacity: .75; padding: 2px 7px; border: 1px solid #3a4048; border-radius: 10px; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
+.verlink { display: inline-flex; align-items: center; font: 500 11.5px var(--font-c); color: var(--chrome-ink-2); opacity: .75; padding: 2px 7px; border: 1px solid #3a4048; border-radius: 10px; background: none; cursor: pointer; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
 .verlink:hover { opacity: 1; color: #e0592a; border-color: #e0592a; }
 .codechip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid #3a4048; background: none; color: var(--chrome-ink); cursor: pointer; font: 600 13px var(--font-c); }
 .codechip .dot { width: 8px; height: 8px; border-radius: 50%; background: #5cc18a; }
@@ -271,6 +271,14 @@ dialog.narrow { width: min(560px, calc(100vw - 32px)); }
 .dlg-f { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .x-btn { border: 0; background: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; color: var(--ink-2); font-size: 22px; }
 .x-btn:hover { background: var(--sheet-2); color: var(--ink); }
+.md { max-width: 78ch; font-size: 14.5px; line-height: 1.55; }
+.md h1 { margin: 0 0 10px; font: 700 24px var(--font-c); }
+.md h2 { margin: 18px 0 7px; padding-bottom: 5px; border-bottom: 1px solid var(--line); font: 700 18px var(--font-c); }
+.md h3 { margin: 12px 0 4px; color: var(--ink-2); font: 600 13px var(--font-c); letter-spacing: .05em; text-transform: uppercase; }
+.md p { margin: 6px 0; }
+.md ul { margin: 4px 0 10px; padding-left: 20px; }
+.md li { margin: 3px 0; }
+.md code { padding: 1px 4px; border-radius: 4px; background: var(--sheet-2); font: 12.5px ui-monospace, Consolas, monospace; }\n.md a { color: var(--blue); text-underline-offset: 2px; }
 .dlg .tabs { padding: 0 20px; }
 .lib-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
 .lib-tools .inp { width: auto; height: 36px; font-size: 14px; }

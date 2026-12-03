@@ -3,10 +3,11 @@
 
 name: Deploy to GitHub Pages
 
-# StairFlow publishes the STATIC WEB ROOT (index.html, css, js, vendor, fonts) to
-# the gh-pages branch. main also contains Go/Python server files + tests, which
-# Pages must never serve — so this job stages only the web root (mirroring the
-# //go:embed index.html css js vendor fonts set in main.go) before pushing.
+# StairFlow publishes the STATIC WEB ROOT (index.html, CHANGELOG.md, css, js,
+# vendor, fonts) to the gh-pages branch. main also contains Go/Python server
+# files + tests, which Pages must never serve — so this job stages only the web
+# root (mirroring the //go:embed index.html css js vendor fonts CHANGELOG.md set
+# in main.go) before pushing.
 #
 # Trigger: any push to main, or manual run (workflow_dispatch).
 
@@ -35,7 +36,7 @@ jobs:
           set -euo pipefail
           STAGE="${RUNNER_TEMP}/webroot"
           mkdir -p "${STAGE}"
-          cp -r index.html css js vendor fonts "${STAGE}/"
+          cp -r index.html CHANGELOG.md css js vendor fonts "${STAGE}/"
           # LICENSE + font OFL ride along (legal, not served by the app)
           cp LICENSE "${STAGE}/" 2>/dev/null || true
           ls -la "${STAGE}"
