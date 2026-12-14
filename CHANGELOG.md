@@ -8,7 +8,7 @@ The version shows in the app header next to **Issues**.
 ## [Unreleased]
 
 ### Changed
-- StairFlow now runs on **FlowCore 0.1.0**, the shared base for the Flow apps (RailFlow, StairFlow, TrackFlow, RadiiFlow). The feet-inch helpers, dialogs, form kit, UI icons, `serve.py` and the Go shop server come from `vendor/flowcore/` and `tools/flowcore/`, so a fix made once reaches every app. Nothing changes for estimators: same screens, same prices, same saved bids, same ports.
+- StairFlow now runs on **FlowCore 0.1.0**, the shared base for the Flow estimators (RailFlow, StairFlow, RadiiFlow). The feet-inch helpers, dialogs, form kit, UI icons, `serve.py` and the Go shop server come from `vendor/flowcore/` and `tools/flowcore/`, so a fix made once reaches every app. Nothing changes for estimators: same screens, same prices, same saved bids, same ports.
 
 ## [1.4.0] — 2026-12-03
 

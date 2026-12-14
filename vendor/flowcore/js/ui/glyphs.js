@@ -1,5 +1,6 @@
 // filename: web/js/ui/glyphs.js  (FlowCore)
-// The shared 24x24 UI glyph set: the union of RailFlow, StairFlow and TrackFlow.
+// The shared 24x24 UI glyph set: the union of RailFlow's and StairFlow's icons
+// (plus a few spares, unused for now).
 // Apps keep their own drawings (thumbnails, elevations) in their own icons.js
 // and import icon() from here.
 
