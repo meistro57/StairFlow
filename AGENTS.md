@@ -52,10 +52,11 @@ The store (`createStore` in `js/state.js`) emits `project`, `load`, `history`, o
 | `js/data/rates.js` | Labor/production/material/finish/markup defaults and `CODE_BASES`. |
 | `js/data/catalog.js` | Purchased-parts catalog keyed by `ROLES`; prices are placeholders. |
 | `js/data/shopImport.js` | Detect and apply shop packs, RailFlow packs, steel shapes databases, library backups. Pure. |
-| `js/ui/` | Wizard steps, forms, summary, libraries, settings, proposal, dialogs, icons. |
-| `js/util.js` | Length parsing/formatting, money, ids, `setPath`/`getPath`, escaping. |
-| `main.go` | Optional server: embedded web root, `GET /api/health`, project CRUD, shared library. |
-| `serve.py` | Static server with pinned MIME types and an app-root allowlist. |
+| `js/ui/` | Wizard steps, summary, libraries, settings, proposal, icons. `forms.js` and `dialogs.js` are FlowCore shims; `icon()` is re-exported from FlowCore's glyphs. |
+| `js/util.js` | FlowCore shim: length parsing/formatting, money, ids, `setPath`/`getPath`, escaping. |
+| `main.go` | Optional server config: embed set, port, served roots. The server is FlowCore's `tools/flowcore/flowserver`. |
+| `serve.py` | Static server config. The server is FlowCore's `tools/flowcore/flowserve.py` (pinned MIME types, app-root allowlist). |
+| `vendor/flowcore/`, `tools/flowcore/` | FlowCore 0.1.0, synced by FlowCore's `sync.sh`. Never edit here — fix FlowCore and re-sync; `test/flowcore.test.mjs` checks the copy against its manifest. |
 
 ## Units and coordinate conventions
 
@@ -103,8 +104,8 @@ Key conventions:
 ## Server behavior (non-obvious)
 
 - The Go binary embeds `index.html css js vendor fonts CHANGELOG.md` at build time. After editing JS/CSS, rebuild or run with `-dev`; otherwise the binary serves the old embedded copy.
-- The header version button fetches `CHANGELOG.md` at runtime. Keep it in the Go embed set, `appRoots` / `APP_ROOTS`, and the Pages workflow, or the dialog shows a load error.
-- Both `main.go`'s `appRoots` and `serve.py`'s `APP_ROOTS` whitelist served paths. A new top-level asset directory needs entries in both, or it will 404.
+- The header version button fetches `CHANGELOG.md` at runtime. Keep it in the Go embed set, `Roots` in `main.go` / `roots` in `serve.py`, and the Pages workflow, or the dialog shows a load error.
+- Both `main.go`'s `Roots` and `serve.py`'s `roots` whitelist served paths (plus the `//go:embed` line). A new top-level asset directory needs entries in all three, or it will 404. `tools/` is deliberately in none of them.
 - API routes are `GET /api/health`, `GET|PUT|DELETE /api/projects/{id}`, `GET /api/projects`, `GET|PUT /api/library`. Browser code uses relative paths (`api/...`), so it works from the root or a subpath.
 - Server data is `data/projects/<id>.json`, `data/library.json`, and `data/trash/` for deletes; one `.bak` per file. `data/`, `private/`, `*.private.json`, `*shop-pack*.json`, and similar files are git-ignored.
 - If `api/health` does not answer within 1.2 s, `storage.js` silently uses browser `localStorage` (`sf.index`, `sf.p.<id>`, `sf.library`).
