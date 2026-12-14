@@ -26,3 +26,5 @@ sheet_plate*.json
 *.blend1
 
 !/private/README.md
+# python
+__pycache__/

@@ -185,6 +185,7 @@ Use **File › Export bid** to move a bid between machines. **Libraries › Back
 
 ```
 index.html, css/, fonts/, vendor/three/     the static app (all GitHub Pages serves)
+vendor/flowcore/ FlowCore web part (util, dialogs, form kit, UI icons) — synced, don't edit here
 js/
   stair.js       solver + layout: risers, flights, landings, walls, opening, context
   geometry.js    3D members, stringer profiles, BOM, cut list, rails, labor drivers
@@ -194,13 +195,14 @@ js/
   draw2d.js      plan + unfolded elevation (SVG), proposal exports
   data/          sections (AISC channels, HSS, pipe, plate, angle, bar), rates & code bases,
                  parts catalog, private shop-data import
-  ui/            wizard, summary, libraries, settings, proposal, forms, dialogs, icons
-main.go          optional shop server (embeds the app, JSON API for bids + library)
-serve.py         static server that pins the MIME types (Windows-safe)
+  ui/            wizard, summary, libraries, settings, proposal, icons (forms + dialogs are FlowCore shims)
+main.go          optional shop server config (the server is FlowCore's flowserver)
+serve.py         static server config (FlowCore's flowserve.py; pins MIME types, Windows-safe)
+tools/flowcore/  FlowCore servers — synced, never served, don't edit here
 test/            node --test: solver, layouts, estimate, code checks, shop import, 1,000-stair fuzz
 ```
 
-From RailFlow, unchanged or nearly so: the shop server, `serve.py`, storage, forms, dialogs, the instanced 3D renderer, settings and branding, private-data handling, and versioning.
+Shared with RailFlow through [FlowCore](https://github.com/meistro57/FlowCore): the feet-inch helpers, dialogs, the form kit, the UI icons, `serve.py` and the shop server. Fix those in FlowCore and run its `sync.sh` into this repo; `test/flowcore.test.mjs` fails if the synced copy is edited here. Still copied from RailFlow and due to move into FlowCore next: storage, the instanced 3D renderer, settings and branding, shop-data import, and versioning.
 
 ## GitHub Pages (optional)
 
